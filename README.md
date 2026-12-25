@@ -32,6 +32,26 @@ that every key deduction can be reached from at least two different interviews o
 with a red herring pointing at every suspect. The story is in `src/story.js`. **Spoilers:** the solution is in
 there too.
 
+## The pictures
+
+Every person and place is a real 3D scene, modelled in code and path traced with Blender. Each one is rendered as
+separate layers of light (lamps, firelight, storm light) plus a depth map. The TV puts them back together live with
+WebGL, so the fire flickers, lightning lights the room, rain falls, dust drifts, the camera moves with real depth and
+the suspects breathe and blink. It lowers its own resolution on slower machines, and shows still pictures if WebGL 2
+isn't available. Phones only load the stills.
+
+Changing the pictures (not needed to change the story or the rules):
+
+```sh
+python3 -m venv ~/bl && ~/bl/bin/pip install bpy numpy pillow scipy OpenEXR
+git clone https://github.com/makehumancommunity/makehuman   # its CC0 body data
+export MH_DATA=$PWD/makehuman/makehuman/data
+~/bl/bin/python art/textures.py                              # wallpaper, rugs, paintings (once)
+~/bl/bin/python art/render_all.py portrait study iris        # a few minutes each; no names = everything
+~/bl/bin/python art/plates.py study iris                     # turns the renders into src/assets/
+python3 build.py
+```
+
 ## How it works
 
 The TV is the sole authority: it holds the game state, deals clues, counts votes and broadcasts a public snapshot
@@ -42,10 +62,14 @@ is the relay: the same game-agnostic Cloudflare Durable Object-per-room-code rel
 | --- | --- |
 | `src/story.js` | The mystery: suspects, scenes, clues and solution (pure data) |
 | `src/engine.js` | The rules: phases, dealing, votes, accusation (no graphics) |
-| `src/game.template.html` | The page: TV and phone screens, networking, rain and thunder |
+| `src/game.template.html` | The page: TV and phone screens, networking, sound |
+| `src/stage.js` | The live picture on the TV: relighting, fire, rain, depth, lightning, blinking (WebGL 2) |
+| `src/scenes.js` | Where flames, lamps and eyes sit in each picture (written by `art/plates.py`) |
+| `src/assets/` | Rendered pictures and fonts, copied to `dist/assets/` |
+| `art/` | The 3D scenes and characters behind the pictures |
 | `src/vendor/qrcode.js` | qrcode-generator (MIT, Kazuhiko Arase), inlined so the QR code works offline |
 | `src/worker.js` | Cloudflare Worker: serves the game and runs the TV-to-phones relay |
-| `build.py` | Inlines everything into `dist/index.html` |
+| `build.py` | Inlines the scripts into `dist/index.html` and copies the pictures and fonts |
 | `tests/tests.js` | Rules and story tests |
 
 ## Building and testing
@@ -53,10 +77,15 @@ is the relay: the same game-agnostic Cloudflare Durable Object-per-room-code rel
 Needs Python 3 and Node.js.
 
 ```sh
-python3 build.py     # writes dist/index.html
+python3 build.py     # writes dist/
 node tests/tests.js  # rules and story tests
 npx wrangler dev     # runs the game and relay locally at http://localhost:8787
 ```
+
+## Credits
+
+Body shapes come from [MakeHuman](http://www.makehumancommunity.org)'s CC0 assets. Fonts: Italiana, EB Garamond and
+Special Elite, all under the SIL Open Font License or Apache 2.0.
 
 ## Hosting
 

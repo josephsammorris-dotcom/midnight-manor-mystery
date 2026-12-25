@@ -2,172 +2,188 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b0a10">
+<meta name="theme-color" content="#08070a">
 <title>Midnight Manor Mystery</title>
 <style>
-  :root{ --ink:#ece4d2; --dim:#a99f8a; --gold:#d9b25f; --blood:#9b2335; --night:#0b0a10; --panel:rgba(20,17,28,.82);
-         --paper:#efe5cc; --paperInk:#2a2118; --serif:Georgia,'Times New Roman',serif; }
+  @font-face{font-family:Italiana;src:url(assets/fonts/Italiana.woff2) format('woff2');font-display:swap}
+  @font-face{font-family:'EB Garamond';src:url(assets/fonts/EBGaramond.woff2) format('woff2');font-weight:400 700;font-display:swap}
+  @font-face{font-family:'EB Garamond';src:url(assets/fonts/EBGaramondI.woff2) format('woff2');font-weight:400 600;font-style:italic;font-display:swap}
+  @font-face{font-family:'Special Elite';src:url(assets/fonts/SpecialElite.woff2) format('woff2');font-display:swap}
+  :root{ --ink:#f3e8d2; --dim:#c3b69c; --gold:#e2bd73; --deep:#8d6428; --blood:#b3202f; --night:#08070a; --paper:#e9dcbd; --paperInk:#241a12;
+         --display:Italiana,'Bodoni MT',Didot,Georgia,serif; --serif:'EB Garamond',Garamond,Georgia,serif; --type:'Special Elite','Courier New',monospace;
+         --leaf:linear-gradient(178deg,#fff3cd 8%,#eccb85 34%,#b07f38 58%,#f3d899 78%,#a87a35); --u:min(1vh,.5625vw); }
   *{box-sizing:border-box}
-  html,body{margin:0;height:100%;background:var(--night);color:var(--ink);font:16px/1.45 var(--serif)}
-  body{overflow:hidden}
-  body.phone{overflow:auto}
-  button{font:inherit;cursor:pointer;border:none;border-radius:10px;padding:12px 18px;background:var(--gold);color:#1b1408;font-weight:700;letter-spacing:.02em}
-  button:disabled{opacity:.4;cursor:default}
-  button.quiet{background:rgba(255,255,255,.1);color:var(--ink);font-weight:400}
-  button.sel{outline:3px solid var(--gold);background:rgba(217,178,95,.22);color:var(--ink)}
-  input[type=text]{font:inherit;padding:12px 14px;border-radius:8px;border:2px solid rgba(255,255,255,.2);background:rgba(0,0,0,.35);color:var(--ink);width:100%;max-width:320px;text-align:center}
+  html,body{margin:0;height:100%;background:var(--night);color:var(--ink);font:17px/1.45 var(--serif);color-scheme:dark}
+  body{overflow:hidden} body.phone{overflow:auto}
+  button{font:600 1em/1.1 var(--serif);cursor:pointer;color:#21160a;border:0;padding:.85em 1.6em;letter-spacing:.02em;position:relative;
+    background:linear-gradient(180deg,#fbe6b4,#dcb264 45%,#b98739 55%,#dcb468);clip-path:polygon(.6em 0,calc(100% - .6em) 0,100% .6em,100% calc(100% - .6em),calc(100% - .6em) 100%,.6em 100%,0 calc(100% - .6em),0 .6em);transition:filter .2s,transform .2s}
+  button:hover{filter:brightness(1.12)} button:active{transform:translateY(1px)} button:focus-visible{filter:brightness(1.3);outline:2px solid #fff;outline-offset:-5px}
+  button:disabled{filter:grayscale(.8) brightness(.5);cursor:default}
+  button.quiet{background:linear-gradient(180deg,rgba(226,189,115,.26),rgba(226,189,115,.10)),rgba(12,9,11,.84);color:var(--ink);font-weight:500}
+  button.sel{background:linear-gradient(180deg,#5d1620,#8f2030);color:#ffeccb}
+  input[type=text]{font:500 1.25rem var(--serif);padding:.7em .9em;border:1px solid rgba(226,189,115,.5);background:rgba(5,4,7,.72);color:var(--ink);width:100%;max-width:340px;text-align:center;border-radius:0}
+  input[type=text]:focus{outline:2px solid var(--gold)}
+  svg.i{width:1.1em;height:1.1em;vertical-align:-.16em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   .hidden{display:none !important}
-  h1,h2,h3{font-weight:400;margin:.2em 0;color:var(--gold);letter-spacing:.04em}
-  h1{font-size:clamp(2.2rem,6vw,4.4rem);text-shadow:0 0 30px rgba(217,178,95,.35)}
-  .lead{color:var(--dim);font-style:italic;max-width:52ch;margin:.4em auto}
-  .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
-  .center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px}
-  .card{background:var(--panel);border:1px solid rgba(217,178,95,.25);border-radius:14px;padding:20px;margin:14px auto;max-width:560px;width:calc(100% - 28px)}
-  #netBar{position:fixed;top:0;left:0;right:0;text-align:center;padding:4px;background:rgba(155,35,53,.85);font-size:.85em;z-index:20}
+  h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;line-height:1.04;text-wrap:balance}
+  .leaf{padding-bottom:.14em;background:var(--leaf);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .03em .05em rgba(0,0,0,.9)) drop-shadow(0 0 .35em rgba(0,0,0,.5))}
+  .lead{color:var(--dim);font-style:italic;margin:.4em 0}
+  .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
+  /* the engraved brass plate used for every panel: a hairline inside a hairline, with stepped corners */
+  .plate{position:relative;background:linear-gradient(165deg,rgba(30,23,22,.90),rgba(9,7,10,.93));border:1px solid rgba(226,189,115,.62);box-shadow:0 1.2em 3em rgba(0,0,0,.6),inset 0 0 3em rgba(0,0,0,.5)}
+  .plate::before{content:'';position:absolute;inset:6px;border:1px solid rgba(226,189,115,.28);pointer-events:none}
+  .plate::after{content:'';position:absolute;inset:-1px;pointer-events:none;--c:rgba(236,203,133,.95);--k:16px;background:
+    linear-gradient(var(--c),var(--c)) 0 0/var(--k) 3px,linear-gradient(var(--c),var(--c)) 0 0/3px var(--k),linear-gradient(var(--c),var(--c)) 100% 0/var(--k) 3px,linear-gradient(var(--c),var(--c)) 100% 0/3px var(--k),
+    linear-gradient(var(--c),var(--c)) 0 100%/var(--k) 3px,linear-gradient(var(--c),var(--c)) 0 100%/3px var(--k),linear-gradient(var(--c),var(--c)) 100% 100%/var(--k) 3px,linear-gradient(var(--c),var(--c)) 100% 100%/3px var(--k);background-repeat:no-repeat}
+  .rule{display:flex;align-items:center;gap:.8em;color:var(--gold)} .rule::before,.rule::after{content:'';height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--gold))} .rule::after{transform:scaleX(-1)} .rule i{width:.5em;height:.5em;background:var(--gold);transform:rotate(45deg)}
+  #netBar{position:fixed;top:0;left:0;right:0;text-align:center;padding:5px;background:rgba(150,28,42,.94);font-size:.95em;z-index:40}
 
-  /* ---------- weather (TV) ---------- */
-  #rain{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.55}
-  #flash{position:fixed;inset:0;background:#dfe6ff;opacity:0;pointer-events:none;z-index:1}
-  #flash.on{animation:flash 1.1s ease-out}
-  @keyframes flash{0%{opacity:0}4%{opacity:.55}10%{opacity:.05}16%{opacity:.4}40%{opacity:0}}
-  .vignette{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 40%,transparent 40%,rgba(0,0,0,.75))}
-  .screen{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column}
-  body.phone .screen{position:relative;inset:auto;min-height:100vh}
+  /* ---------- the stage ---------- */
+  #stage,#still{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+  #still{background:#08070a center/cover no-repeat;transition:background-image 1.2s} #still::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,transparent 30%,rgba(4,3,6,.8))}
+  body.staged #still{display:none} body.noStage #stage{display:none} body.noStage #still{display:block}
+  .bars::before,.bars::after{content:'';position:fixed;left:0;right:0;height:9vh;background:#000;z-index:1;pointer-events:none;animation:bar 1.6s cubic-bezier(.2,.7,.2,1) both} .bars::before{top:0;--from:-100%} .bars::after{bottom:0;--from:100%}
+  @keyframes bar{from{transform:translateY(var(--from))}}
+  .screen{position:fixed;inset:0;z-index:2}
+  body.phone .screen{position:relative;inset:auto;min-height:100dvh}
+  @keyframes rise{from{opacity:0;transform:translateY(1.4em)}} @keyframes fadein{from{opacity:0}}
+
+  /* ---------- splash ---------- */
+  #splash{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:0 20px 7vh;background:linear-gradient(transparent 40%,rgba(5,4,8,.88))}
+  .logo{font-size:clamp(3.2rem,15.5vh,11vw);letter-spacing:.015em;animation:logo 3.2s cubic-bezier(.2,.7,.2,1) both} @keyframes logo{from{opacity:0;letter-spacing:.16em;filter:blur(14px)}}
+  #splash .lead{font-size:clamp(1.1rem,2.7vh,1.6rem);max-width:46ch;color:var(--ink)} #splash button{font-size:clamp(1.1rem,2.4vh,1.4rem)}
+  #splash>*{animation-delay:.3s} #joinCard{padding:22px;margin-top:16px;width:min(380px,100%)}
 
   /* ---------- TV ---------- */
-  .qr{background:#fff;padding:10px;border-radius:10px;width:min(30vh,240px);height:min(30vh,240px)}
-  .qr svg{width:100%;height:100%}
-  .code{font-size:clamp(2rem,5vw,3.4rem);letter-spacing:.2em;color:var(--gold)}
-  .seats{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:16px 0;min-height:60px}
-  .seat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:30px;padding:8px 16px;font-size:1.15rem}
-  .seat.off{opacity:.45}
-  .seat button{padding:0 0 0 8px;background:none;color:var(--dim);font-weight:400}
-  .lengths button{min-width:150px}
-  .tvTop{display:flex;justify-content:space-between;align-items:center;padding:14px 80px 14px 26px;font-size:1.1rem;color:var(--dim);gap:16px}
-  .tvTop .title{color:var(--gold);letter-spacing:.12em;text-transform:uppercase;font-size:.95rem}
-  .board{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-  .board span{font-size:1.4rem;opacity:.9}
-  .tvMain{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:safe center;padding:0 5vw 10px;text-align:center;min-height:0;overflow:auto}
-  .sceneIcon{font-size:clamp(3rem,9vh,6rem);line-height:1;filter:drop-shadow(0 0 20px rgba(217,178,95,.4))}
-  .sceneName{font-size:clamp(2rem,6vh,3.6rem)}
-  .sceneText{font-size:clamp(1.2rem,3.4vh,2rem);max-width:46ch;margin:.4em auto;line-height:1.5}
-  .prologue p{font-size:clamp(1.1rem,3.1vh,1.9rem);max-width:44ch;margin:.5em auto;opacity:0;transform:translateY(8px);transition:opacity 1.4s,transform 1.4s}
-  .prologue p.in{opacity:1;transform:none}
-  .prologue p:last-child{color:var(--gold)}
-  .hint{color:var(--dim);font-style:italic;font-size:clamp(1rem,2.6vh,1.4rem);margin-top:1em}
-  .chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px 0}
-  .chip{padding:6px 14px;border-radius:20px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);font-size:1.05rem}
-  .chip.on{background:rgba(217,178,95,.25);border-color:var(--gold);color:#fff}
-  .tvBtns{display:flex;gap:12px;justify-content:center;margin-top:14px}
-  .tvBtns button{font-size:1.05rem}
-  .optGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;width:min(1200px,100%);margin:10px auto}
-  .opt{background:var(--panel);border:1px solid rgba(217,178,95,.2);border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:center;font-size:clamp(1rem,2.4vh,1.3rem);text-align:left;position:relative;overflow:hidden}
-  .opt .ic{font-size:1.8em}
-  .opt .bar{position:absolute;left:0;bottom:0;height:5px;background:var(--gold);transition:width .8s}
-  .opt.win{border-color:var(--gold);box-shadow:0 0 26px rgba(217,178,95,.5)}
-  .opt.lose{opacity:.35}
-  .opt .n{margin-left:auto;color:var(--gold);font-size:1.4em}
-  .groupLbl{grid-column:1/-1;color:var(--dim);text-transform:uppercase;letter-spacing:.15em;font-size:.85rem;margin-top:6px}
-  .timer{font-size:clamp(1.4rem,4vh,2.4rem);color:var(--gold);font-variant-numeric:tabular-nums}
-  .cast{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;padding:12px 20px 18px}
-  .cast .who{background:var(--panel);border-top:3px solid var(--c);border-radius:10px;padding:8px 10px;text-align:center;font-size:clamp(.75rem,1.6vh,1rem)}
-  .cast .who b{display:block;color:#fff;font-weight:400;font-size:1.15em}
-  .cast .who .ic{font-size:1.6em}
-  .cast .who.pick{box-shadow:0 0 30px var(--c)}
-  .cast .who .votes{color:var(--gold);font-size:1.4em;min-height:1.3em}
-  .verdictList{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;width:min(1100px,100%);margin:10px auto}
-  .vrow{background:var(--panel);border-radius:10px;padding:10px 14px;font-size:clamp(1rem,2.4vh,1.3rem);border-left:5px solid #555;text-align:left;opacity:0;transition:opacity .6s}
-  .vrow.in{opacity:1}
-  .vrow.right{border-color:#4caf50}.vrow.wrong{border-color:var(--blood)}
-  .solution{max-width:76ch;text-align:left;margin:0 auto;font-size:clamp(.95rem,2.15vh,1.25rem)}
-  .solution p{margin:.55em 0}
-  .solution p:first-child{font-size:1.6em;color:var(--gold);text-align:center}
-  .solution .herr{color:var(--dim);font-size:.85em}
-  #muteBtn{position:fixed;right:14px;top:10px;z-index:10;padding:8px 12px;font-size:1.1rem}
+  .tv{font-size:calc(var(--u)*2.5)}
+  #tvLobby{display:grid;grid-template-columns:1fr auto;gap:5vw;align-items:end;padding:6vh 5vw;background:linear-gradient(90deg,rgba(5,4,8,.62),transparent 45%),linear-gradient(transparent 45%,rgba(5,4,8,.85))}
+  #tvLobby .logo{font-size:calc(var(--u)*13);line-height:.95;text-align:left} #tvLobby .left>*{max-width:52vw}
+  .seats{display:flex;gap:calc(var(--u)*1.2);flex-wrap:wrap;margin:calc(var(--u)*2.4) 0;min-height:calc(var(--u)*6)}
+  .seat{padding:.42em .5em .42em 1em;font-size:1.15em;animation:rise .7s both;display:flex;align-items:center;gap:.3em} .seat.off{opacity:.45}
+  .seat button{background:none;color:var(--dim);padding:.3em .5em;clip-path:none;font-size:.8em}
+  .lengths{justify-content:flex-start;margin:calc(var(--u)*1) 0 calc(var(--u)*2.6)} .lengths button{font-size:1em}
+  #startBtn{font-size:1.35em}
+  .ticket{padding:calc(var(--u)*3.2) calc(var(--u)*3.4);text-align:center;width:calc(var(--u)*46)}
+  .qr{background:#fbf4e2;padding:calc(var(--u)*1.4);width:calc(var(--u)*34);height:calc(var(--u)*34);margin:calc(var(--u)*1.6) auto;box-shadow:0 0 0 1px var(--deep),0 0 calc(var(--u)*6) rgba(226,189,115,.28)} .qr svg{width:100%;height:100%;display:block}
+  .code{font:400 calc(var(--u)*8.5)/1 var(--display);letter-spacing:.14em;margin-right:-.14em}
+  #lobbyUrl{word-break:break-all}
+
+  #tvGame{display:flex;flex-direction:column}
+  .tvTop{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;padding:2.6vh calc(3vw + 120px) 0 3vw;color:var(--dim);text-shadow:0 1px 6px #000}
+  .tvTop .title{font:400 1.25em var(--display);color:var(--gold)}
+  .pips{display:flex;gap:.7em;align-items:center} .pips i{width:.62em;height:.62em;transform:rotate(45deg);border:1px solid var(--gold);background:rgba(0,0,0,.5)} .pips i.on{background:var(--gold);box-shadow:0 0 .8em rgba(255,200,110,.7)} .pips i.now{background:#fff3cd;box-shadow:0 0 1em #ffd98c}
+  .tvMain{flex:1;min-height:0;position:relative;z-index:2;display:flex;flex-direction:column}
+  .corner{position:fixed;right:2.4vw;top:2vh;z-index:10;display:flex;gap:8px} .corner button{padding:.6em .7em;font-size:1rem}
+
+  .titleCard{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center;background:radial-gradient(ellipse at center,rgba(0,0,0,.55),transparent 65%);animation:tcard 3.9s ease both} @keyframes tcard{0%{opacity:0}14%,74%{opacity:1}100%{opacity:0}}
+  .titleCard h2{font-size:calc(var(--u)*15);animation:tcardT 3.9s cubic-bezier(.1,.6,.3,1) both} @keyframes tcardT{from{letter-spacing:.14em}to{letter-spacing:.02em}} .titleCard .rule{width:44vw;margin:1.2em 0} .titleCard p{font-style:italic;font-size:1.3em;margin:0;color:var(--dim)}
+  .scene{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:0 3vw calc(var(--u)*2)}
+  .scene::before,.reveal::before,.chapter::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(5,4,8,.86),rgba(5,4,8,.60) 32%,transparent 60%),linear-gradient(rgba(5,4,8,.55),transparent 14%)}
+  .scene.wait>*,.scene.wait::before{animation:rise 1.3s 3.1s cubic-bezier(.2,.7,.2,1) both}
+  .scene .copy{max-width:42vw;margin:auto 0} .scene h2{font-size:calc(var(--u)*9.4);margin-bottom:.16em} .sceneText{font-size:calc(var(--u)*3.7);line-height:1.36;margin:0 0 .8em;text-shadow:0 2px 12px #000,0 0 2px #000;text-wrap:pretty}
+  .hint{color:var(--dim);font-style:italic;margin:.3em 0;text-shadow:0 1px 8px #000}
+  .foot{display:flex;align-items:center;gap:1.6em;justify-content:space-between;flex-wrap:wrap} .chips{display:flex;gap:.6em;flex-wrap:wrap}
+  .chip{padding:.28em .9em;border:1px solid rgba(226,189,115,.35);background:rgba(8,6,9,.72);color:var(--dim);transition:.4s} .chip.on{background:linear-gradient(180deg,#7b1b28,#4d0f19);border-color:var(--gold);color:#fff}
+  .tvBtns{display:flex;gap:.8em;align-items:center} .timer{font:400 calc(var(--u)*6)/1 var(--display);color:var(--gold);font-variant-numeric:tabular-nums;text-shadow:0 2px 12px #000}
+  .cast{display:grid;grid-template-columns:repeat(6,1fr);gap:calc(var(--u)*1.2);padding:calc(var(--u)*1.4) 3vw calc(var(--u)*2.4);background:linear-gradient(transparent,rgba(5,4,8,.92) 40%);position:relative;z-index:2}
+  .who{display:flex;align-items:center;gap:.8em;padding:.4em;background:linear-gradient(90deg,rgba(20,15,17,.92),rgba(12,9,12,.72));border-left:3px solid var(--c);min-width:0}
+  .who img{width:calc(var(--u)*5.6);height:calc(var(--u)*6.4);object-fit:cover;object-position:50% 16%;filter:saturate(.8);flex:none} .who b{display:block;font-weight:500;font-size:1.02em;line-height:1.1} .who small{color:var(--dim);font-size:.72em;line-height:1.15;display:block;margin-top:.2em} .who.seen small{color:var(--gold)}
+
+  /* picture cards: voting, accusing, verdicts */
+  .deck{flex:1;display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*1.8);padding:0 3vw calc(var(--u)*2.4);min-height:0;text-align:center} .deck h2{font-size:calc(var(--u)*8)}
+  .rowc{display:flex;justify-content:center;gap:calc(var(--u)*1.7)}
+  .pc{position:relative;overflow:hidden;background:#0d0a0d center/cover;border:1px solid rgba(226,189,115,.5);box-shadow:0 1em 2.2em rgba(0,0,0,.65);flex:0 1 auto;display:flex;align-items:flex-end;transition:transform .9s cubic-bezier(.2,.8,.2,1),filter .9s,opacity .9s,box-shadow .9s;animation:deal .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--n)*70ms)} @keyframes deal{from{opacity:0;transform:translateY(3em) rotate(2deg)}}
+  .pc::after{content:'';position:absolute;inset:5px;border:1px solid rgba(226,189,115,.24);pointer-events:none}
+  .pc .nm{position:relative;width:100%;padding:2.6em .5em .6em;background:linear-gradient(transparent,rgba(6,4,7,.94) 62%);font:400 calc(var(--u)*3)/1.08 var(--display);color:#fbecc8;text-shadow:0 1px 4px #000}
+  .pc .nm small{display:block;font:400 calc(var(--u)*2.05)/1.15 var(--serif);color:var(--dim);margin-top:.35em} .pc .n{position:absolute;right:.35em;top:.2em;font:400 calc(var(--u)*7)/1 var(--display);color:#ffe7ae;text-shadow:0 0 .4em #000,0 0 .1em #000}
+  .pc.sus{width:calc(var(--u)*22);height:calc(var(--u)*29);background-position:50% 12%} .pc.room{width:calc(var(--u)*30);height:calc(var(--u)*19)}
+  .pc.win{transform:scale(1.13);box-shadow:0 0 0 2px #ffe2a0,0 0 5em rgba(255,196,100,.6);z-index:2} .pc.lose{filter:grayscale(.85) brightness(.38)}
+  .lineup .pc.sus{width:calc(var(--u)*25);height:calc(var(--u)*46)} .lineup.tags .pc.sus{height:calc(var(--u)*40)} .tagcol{display:flex;flex-direction:column;align-items:center;gap:.45em;min-width:0}
+  .tag{background:var(--paper);color:var(--paperInk);font:1em/1 var(--type);padding:.5em .8em .35em;box-shadow:0 .3em .8em rgba(0,0,0,.6);transform:rotate(var(--r));animation:pin .5s both} @keyframes pin{from{opacity:0;transform:translateY(-2.5em) rotate(0) scale(1.5)}}
+
+  .crawl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:0 8vw 13vh;background:linear-gradient(transparent 42%,rgba(4,3,6,.9))} .crawl .line{font-size:calc(var(--u)*5);line-height:1.28;max-width:34em;min-height:2.6em;margin:0 0 .5em;text-shadow:0 2px 18px #000,0 0 3px #000;animation:line 1.6s both;text-wrap:balance} @keyframes line{from{opacity:0;filter:blur(8px)}}
+  .crawl .rowc{margin-bottom:calc(var(--u)*3)} .crawl .pc.sus{width:calc(var(--u)*25);height:calc(var(--u)*40)}
+
+  .reveal{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 4vw} .reveal h2{font-size:calc(var(--u)*17);animation:logo 2.6s 1.1s cubic-bezier(.2,.7,.2,1) both;max-width:50vw} .reveal .it{font:italic 400 calc(var(--u)*5) var(--serif);margin:0;animation:fadein 1s .2s both}
+  .marks{display:flex;flex-wrap:wrap;gap:.6em;max-width:48vw;margin:calc(var(--u)*3) 0;animation:rise 1s 3s both} .mark{padding:.4em .9em;background:rgba(10,7,10,.85);border-left:4px solid #6d6152} .mark.right{border-color:#79b66d} .mark.wrong{border-color:var(--blood)} .reveal .tvBtns{animation:rise 1s 3.6s both}
+  .chapter{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 3vw} .chapter p{font-size:calc(var(--u)*4);line-height:1.38;max-width:46vw;margin:0 0 1em;text-shadow:0 2px 12px #000;animation:rise 1.2s .5s both;text-wrap:pretty} .chapter ul{list-style:none;padding:0;margin:0 0 1em;max-width:48vw} .chapter li{font-size:calc(var(--u)*3.2);line-height:1.35;margin:.6em 0;padding-left:1.4em;position:relative} .chapter li::before{content:'';position:absolute;left:.1em;top:.5em;width:.45em;height:.45em;background:var(--gold);transform:rotate(45deg)} .chapter h2{font-size:calc(var(--u)*8);margin-bottom:.3em}
 
   /* ---------- phone ---------- */
-  .pHead{position:sticky;top:0;z-index:5;background:rgba(11,10,16,.95);border-bottom:1px solid rgba(217,178,95,.25);padding:10px 14px;display:flex;justify-content:space-between;align-items:center}
-  .pHead b{color:var(--gold);font-weight:400}
-  .tabs{display:flex;gap:6px}
-  .tabs button{padding:6px 12px;font-size:.9rem}
-  .pBody{padding:12px 14px 120px}
-  .pAction{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(11,10,16,.97) 30%);z-index:6}
-  .pAction button{width:100%;font-size:1.1rem;padding:16px}
-  .pAction .lead{text-align:center;margin:0 0 8px}
-  .clue{background:var(--paper);color:var(--paperInk);border-radius:6px;padding:12px 14px;margin:10px 0;box-shadow:0 3px 10px rgba(0,0,0,.5);position:relative;font-size:1.05rem}
-  .clue .src{font-size:.75rem;text-transform:uppercase;letter-spacing:.12em;color:#7a6a50;margin-bottom:4px}
-  .clue.new{box-shadow:0 0 0 3px var(--gold),0 3px 14px rgba(0,0,0,.5)}
-  .clue.new::after{content:'NEW';position:absolute;top:8px;right:10px;font-size:.7rem;letter-spacing:.15em;color:var(--blood);font-weight:700}
-  .secLbl{color:var(--dim);text-transform:uppercase;letter-spacing:.14em;font-size:.8rem;margin:18px 0 4px}
-  .pick{display:flex;flex-direction:column;gap:8px}
-  .pick button{text-align:left;display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.07);color:var(--ink);font-weight:400;padding:14px}
-  .pick button .ic{font-size:1.5em}
-  .pick button.sel{background:rgba(217,178,95,.25)}
-  .suspect{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border-left:4px solid var(--c);border-radius:8px;padding:10px 12px;margin:8px 0}
-  .suspect .ic{font-size:1.6em}
-  .suspect small{display:block;color:var(--dim)}
-  .big{font-size:3.5rem;margin:.2em 0}
-  .tip{background:rgba(155,35,53,.25);border:1px solid rgba(155,35,53,.6);border-radius:8px;padding:10px 12px;font-size:.95rem;margin:10px 0}
+  body.phone{background:#0b090c} body.phone #stage,body.phone #still{display:none}
+  body.phone::before{content:'';position:fixed;inset:0;z-index:0;background:linear-gradient(rgba(9,7,10,var(--veil,.42)),rgba(9,7,10,.93) 46%,#0b090c 63vh),var(--bg,url(assets/stills/exterior.jpg)) var(--bgx,50%) 0/auto 64vh no-repeat,#0b090c;transition:background .8s}
+  #phoneLobby{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:24px 22px calc(10vh + env(safe-area-inset-bottom));background:linear-gradient(transparent 20%,rgba(6,5,9,.9) 72%)} #phoneLobby .logo{font-size:min(19vw,6rem);line-height:.92} #phoneLobby .plate{padding:22px;width:min(380px,100%);margin-top:18px} #phoneLobby button{width:100%;font-size:1.2rem;margin-top:12px}
+  .pHead{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:#0b090c;border-bottom:1px solid rgba(226,189,115,.35)} .pHead b{font:400 1.5rem/1 var(--display);color:var(--gold);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tabs{display:flex;gap:6px} .tabs button{padding:.75em .95em;font-size:.95rem}
+  .pBody{position:relative;overflow-x:clip;padding:14px 14px 132px;max-width:620px;margin:0 auto}
+  .pAction{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:26px 14px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(9,7,10,.93) 24%,#09070a 40%);text-align:center;pointer-events:none} .pAction>*{pointer-events:auto} .pAction button{width:100%;max-width:592px;font-size:1.2rem;padding:1em} .pAction .lead{margin:0;font-size:1.1rem}
+  .mid{min-height:62dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px} .mid h2{font-size:2.7rem}
+  .tip{border-left:3px solid var(--blood);background:rgba(120,22,34,.34);padding:10px 14px;margin:0 0 16px}
+  .hero{position:relative;height:190px;margin:18px 0 0;background:center 25%/cover;border:1px solid rgba(226,189,115,.45);display:flex;align-items:flex-end} .hero h3{width:100%;padding:52px 14px 12px;font-size:2rem;color:#fbecc8;background:linear-gradient(transparent,rgba(7,5,8,.94))} .hero.old{height:92px} .hero.old h3{font-size:1.5rem;padding-top:26px}
+  .clue{position:relative;color:var(--paperInk);margin:14px 4px;padding:26px 18px 18px;font:1.06rem/1.5 var(--type);background:radial-gradient(ellipse at 20% 10%,rgba(255,250,230,.75),transparent 55%),radial-gradient(ellipse at 90% 95%,rgba(122,78,30,.34),transparent 50%),linear-gradient(172deg,#ecdfc0,#dccaa0);box-shadow:0 10px 24px rgba(0,0,0,.6),inset 0 0 26px rgba(120,82,34,.28);transform:rotate(var(--r,0deg))}
+  .clue::before{content:'';position:absolute;top:-9px;left:50%;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f0808a,#a01828 45%,#5b0a14);box-shadow:0 4px 6px rgba(0,0,0,.5)}
+  .clue.said{font:italic 500 1.24rem/1.42 var(--serif)} .clue.new{animation:drop .7s cubic-bezier(.2,.9,.3,1.1) both;animation-delay:calc(var(--n)*160ms + 250ms)} @keyframes drop{from{opacity:0;transform:translateY(-40px) rotate(-5deg) scale(1.1)}}
+  .stamp{position:absolute;right:10px;top:8px;font:700 .82rem/1 var(--type);color:#a01828;border:2px solid #a01828;padding:4px 6px 1px;transform:rotate(7deg);opacity:.82}
+  .pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px} .pcard{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;align-items:flex-end;height:206px;background:#0d0a0d 50% 12%/cover;border:1px solid rgba(226,189,115,.42);transition:box-shadow .25s,filter .25s} .pcard.room{height:124px;background-position:center} .pcard span{width:100%;padding:34px 10px 9px;font:400 1.32rem/1.05 var(--display);color:#fbecc8;background:linear-gradient(transparent,rgba(7,5,8,.95) 70%)} .pcard:focus-visible{outline:2px solid #fff}
+  .pgrid.chosen .pcard{filter:brightness(.52) saturate(.6)} .pgrid .pcard.sel{filter:none;box-shadow:0 0 0 3px #f0cd86,0 0 30px rgba(255,190,90,.5)} .pcard.sel::after{content:'Your choice';position:absolute;left:0;top:0;padding:5px 10px 4px;background:#8f2030;color:#ffeccb;font-size:.95rem}
+  .pcard.room:last-child:nth-child(odd){grid-column:1/-1}
+  .secLbl{font:400 1.55rem/1 var(--display);color:var(--gold);margin:24px 0 12px} .pBody>h3{font-size:2.2rem}
+  .suspect{display:grid;grid-template-columns:104px 1fr;gap:14px;align-items:center;margin:10px 0;background:linear-gradient(90deg,rgba(34,26,27,.94),rgba(14,11,14,.86));border-left:4px solid var(--c)} .suspect img{width:104px;height:124px;object-fit:cover;object-position:50% 14%;display:block} .suspect b{font:400 1.5rem/1.05 var(--display);display:block;color:#fbecc8} .suspect small{display:block;color:var(--dim);font-size:1rem;line-height:1.3;padding:4px 10px 0 0}
+  .pBody .story p{font-size:1.16rem;margin:.7em 0}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-delay:0s !important;transition-duration:.01ms !important}}
 </style>
 <body>
-<canvas id="rain" class="hidden"></canvas>
-<div id="flash"></div>
-<div class="vignette"></div>
+<canvas id="stage"></canvas><div id="still"></div>
 <div id="netBar" class="hidden"></div>
 
 <!-- ======================= splash ======================= -->
-<div id="splash" class="screen center">
-  <div style="font-size:3rem">🕯️</div>
-  <h1>Midnight Manor</h1>
+<div id="splash" class="screen">
+  <h1 class="logo leaf">Midnight Manor</h1>
   <p class="lead">A murder mystery for a TV and everyone’s phones. Each of you holds different clues. Talk, vote, and name the killer.</p>
-  <div class="row" style="margin-top:18px"><button id="btnTv">Play on a TV with phones</button></div>
-  <div class="card hidden" id="joinCard">
-    <h3>Join a game</h3>
-    <input type="text" id="joinCodeInput" maxlength="8" placeholder="Room code" autocapitalize="characters">
-    <div class="row" style="margin-top:10px"><button id="joinGo">Join</button></div>
+  <div class="row" style="margin-top:14px"><button id="btnTv">Play on a TV with phones</button><button class="quiet" id="btnJoinToggle">I have a room code</button></div>
+  <div class="plate hidden" id="joinCard">
+    <input type="text" id="joinCodeInput" maxlength="8" placeholder="Room code" autocapitalize="characters" aria-label="Room code">
+    <div class="row" style="margin-top:12px"><button id="joinGo">Join</button></div>
   </div>
-  <button class="quiet" id="btnJoinToggle" style="margin-top:12px">I have a room code</button>
 </div>
 
 <!-- ======================= TV lobby ======================= -->
-<div id="tvLobby" class="screen center hidden">
-  <h1>Midnight Manor</h1>
-  <div class="row" style="gap:36px;margin:10px 0">
-    <div class="qr" id="lobbyQR"></div>
-    <div>
-      <div class="lead">Scan to join, or go to</div>
-      <div id="lobbyUrl" style="font-size:1.2rem"></div>
-      <div class="lead">and enter room code</div>
-      <div class="code" id="lobbyCode"></div>
+<div id="tvLobby" class="screen tv hidden">
+  <div class="left">
+    <h1 class="logo leaf">Midnight Manor</h1>
+    <div class="seats" id="lobbySeats"></div>
+    <div class="row lengths" id="lengths">
+      <button class="quiet" data-len="short">Short, about 30 min</button>
+      <button class="quiet" data-len="standard">Standard, about 45</button>
+      <button class="quiet" data-len="long">Long, about 60</button>
     </div>
+    <button id="startBtn" disabled>Begin the investigation</button>
+    <p class="lead" id="lobbyNote"></p>
   </div>
-  <div class="seats" id="lobbySeats"></div>
-  <div class="lead" style="margin-bottom:8px">How long have you got?</div>
-  <div class="row lengths" id="lengths">
-    <button class="quiet" data-len="short">Short · ~30 min</button>
-    <button class="quiet" data-len="standard">Standard · ~45 min</button>
-    <button class="quiet" data-len="long">Long · ~60 min</button>
+  <div class="ticket plate">
+    <div>Scan to join</div>
+    <div class="qr" id="lobbyQR"></div>
+    <div class="lead">or go to <span id="lobbyUrl"></span> and enter</div>
+    <div class="code leaf" id="lobbyCode"></div>
   </div>
-  <p class="lead" id="lobbyNote"></p>
-  <button id="startBtn" disabled>Begin the investigation</button>
 </div>
 
 <!-- ======================= TV game ======================= -->
-<div id="tvGame" class="screen hidden">
-  <div class="tvTop"><span class="title">Midnight Manor</span><span id="tvRound"></span><div class="board" id="tvBoard"></div></div>
+<div id="tvGame" class="screen tv hidden">
+  <div class="tvTop"><span class="title">Midnight Manor</span><span id="tvRound"></span><div class="pips" id="tvBoard"></div></div>
   <div class="tvMain" id="tvMain"></div>
   <div class="cast" id="tvCast"></div>
 </div>
-<button id="muteBtn" class="quiet hidden" title="Sound">🔊</button>
+<div class="corner hidden" id="corner"><button id="fullBtn" class="quiet" title="Full screen" aria-label="Full screen"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="muteBtn" class="quiet" title="Sound" aria-label="Sound"></button></div>
 
 <!-- ======================= phone ======================= -->
-<div id="phoneLobby" class="screen center hidden">
-  <div style="font-size:2.4rem">🕯️</div>
-  <h2>Midnight Manor</h2>
-  <p class="lead">Room <b id="phoneCode"></b></p>
-  <input type="text" id="phoneName" maxlength="16" placeholder="Your name" autocomplete="nickname">
-  <div class="row" style="margin-top:12px"><button id="phoneJoin">Join the party</button></div>
-  <p class="lead" id="phoneNote"></p>
+<div id="phoneLobby" class="screen hidden">
+  <h1 class="logo leaf">Midnight Manor</h1>
+  <div class="plate">
+    <p class="lead" style="margin-top:0">Room <b id="phoneCode"></b></p>
+    <input type="text" id="phoneName" maxlength="16" placeholder="Your name" autocomplete="nickname" aria-label="Your name">
+    <button id="phoneJoin">Join the party</button>
+    <p class="lead" id="phoneNote" style="margin-bottom:0"></p>
+  </div>
 </div>
 
 <div id="phoneGame" class="screen hidden">
@@ -2911,6 +2927,214 @@ var qrcode = function() {
 
 </script>
 <script>
+/* Generated by art/plates.py: light levels and on-screen anchors for each rendered scene. */
+self.MANOR_SCENES = {"study":{"scale":[2.5098,4.1094,3.2246],"near":3.268,"far":8.33,"mix":[0.9,1,0.45],"at":{"fire":[0.58552,0.65861,6.6789,0.11229],"smoke":[0.58776,0.6082,6.4822,0.1157],"c1":[0.50679,0.34177,6.3458,0.11819],"c0":[0.48908,0.3629,6.3545,0.11803],"c2":[0.5245,0.36286,6.3494,0.11812],"window":[0.04264,0.29684,5.2657,0.14243]}},"exterior":{"scale":[12,0.02,4.4141],"near":6.433,"far":60.0,"mix":[1,0,1.0],"at":{"lamp-1":[0.19557,0.37152,8.893,0.09371],"lamp1":[0.71172,0.37004,8.8607,0.09405],"moon":[0.33727,0.08495,97.3319,0.00856]}},"iris":{"scale":[0.769,0.666,1.084],"near":1.466,"far":3.91,"mix":[0.8,0.8,0.5],"at":{"desk":[-0.23663,0.57943,2.7792,0.54972],"eyeL":[0.79352,0.38069,1.5035,1.01617],"eyeR":[0.73489,0.38069,1.5035,1.01617],"face":[0.75798,0.41517,1.5398,0.99221],"chest":[0.74942,1.09612,1.5926,0.95931]},"blink":[0.70437,0.34,0.82375,0.42]},"vivienne":{"scale":[4.5977,1.3535,2.6406],"near":1.463,"far":5.557,"mix":[0.8,0.8,0.5],"at":{"lamp":[0.14593,0.36067,3.3656,0.45393],"eyeL":[0.79444,0.3808,1.4988,1.01936],"eyeR":[0.73563,0.3808,1.4988,1.01936],"face":[0.75798,0.41517,1.5398,0.99221],"chest":[0.74942,1.09612,1.5926,0.95931]},"blink":[0.705,0.34,0.825,0.42]},"gallery":{"scale":[7.0508,0.02,1.335],"near":2.08,"far":14.574,"mix":[0.9,1,0.8],"at":{"s1-1":[-1.04991,-0.37768,1.2799,0.6511],"s11":[1.91558,-0.20107,1.618,0.51505],"s2-1":[-0.12191,0.14698,3.3748,0.24693],"s21":[1.08585,0.17616,3.7129,0.22444],"s3-1":[0.09524,0.26974,5.4698,0.15235],"s31":[0.85471,0.28126,5.8079,0.14348],"s4-1":[0.19211,0.32451,7.5647,0.11016],"s41":[0.74611,0.33063,7.9028,0.10545],"s5-1":[0.24696,0.35553,9.6597,0.08627],"s51":[0.68302,0.35931,9.9978,0.08335],"gem":[0.60725,0.64352,2.9888,0.27882]}},"library":{"scale":[12,1.5547,1.6309],"near":2.621,"far":8.595,"mix":[0.85,1,0.5],"at":{"c0":[0.5688,-0.00826,5.1226,0.14641],"c1":[0.53075,0.02751,5.53,0.13562],"c2":[0.469,0.03676,5.6462,0.13283],"c3":[0.41105,0.01694,5.4031,0.13881],"c4":[0.38514,-0.02589,4.943,0.15173],"c5":[0.41503,-0.07109,4.5356,0.16536],"c6":[0.49088,-0.0855,4.4195,0.1697],"c7":[0.5569,-0.05616,4.6626,0.16085],"door":[0.65357,0.53457,8.3738,0.08957]}},"conservatory":{"scale":[0.4607,0.02,2.0957],"near":2.39,"far":35.828,"mix":[1,1,0.6],"at":{"c0":[0.52242,0.69246,3.9391,0.1763],"c1":[0.16898,0.93669,3.541,0.19612],"c2":[0.70662,0.741,6.1985,0.11203],"c3":[0.36629,0.70357,7.2373,0.09595]}},"cellar":{"scale":[12,0.02,0.0341],"near":2.663,"far":10.084,"mix":[1,1,0.6],"at":{"c0":[0.54341,0.94,3.1415,0.2299],"c1":[0.65791,0.53615,3.9597,0.18239],"l3":[0.48061,0.14066,4.309,0.16761],"l7":[0.48869,0.29132,8.3064,0.08695]}},"bedrooms":{"scale":[6.5781,0.02,0.7163],"near":1.922,"far":17.586,"mix":[1,1,0.7],"at":{"s3-1":[0.25077,0.27267,3.9656,0.19613],"s5-1":[0.33622,0.3536,6.8595,0.11339],"s8-1":[0.37097,0.38651,9.7533,0.07975],"s11-1":[0.39006,0.40459,12.697,0.06126],"s31":[0.76843,0.28019,4.1273,0.18845],"s51":[0.63855,0.35616,7.0211,0.11078],"s81":[0.58449,0.38778,9.915,0.07844],"s111":[0.55446,0.40535,12.8587,0.06049],"lampA":[0.73979,0.54223,4.2713,0.18209]}},"marsh":{"scale":[3.6621,0.6875,2.7656],"near":1.463,"far":3.964,"mix":[0.8,0.8,0.5],"at":{"lamp":[1.12102,0.4161,3.4196,0.44678],"eyeL":[0.79587,0.38092,1.4939,1.02268],"eyeR":[0.73592,0.38092,1.4939,1.02268],"face":[0.75798,0.41517,1.5398,0.99221],"chest":[0.74942,1.09612,1.5926,0.95931]},"blink":[0.705,0.34,0.82625,0.42]},"clara":{"scale":[2.9258,3.459,2.8945],"near":1.472,"far":4.343,"mix":[0.8,0.8,0.5],"at":{"fire":[0.00743,1.16135,4.0632,0.376],"c1":[-0.26304,0.09248,3.7241,0.41024],"c0":[-0.32331,0.1658,3.7299,0.40961],"c2":[-0.20043,0.1658,3.7299,0.40961],"eyeL":[0.7928,0.3806,1.5072,1.01367],"eyeR":[0.73431,0.3806,1.5072,1.01367],"face":[0.75798,0.41517,1.5398,0.99221],"chest":[0.74942,1.09612,1.5926,0.95931]},"blink":[0.70375,0.34,0.82312,0.42]},"vane":{"scale":[0.9336,1.2578,1.8174],"near":1.464,"far":5.556,"mix":[0.8,0.8,0.5],"at":{"lamp":[1.15262,0.39226,3.4178,0.447],"eyeL":[0.79642,0.38099,1.4912,1.02456],"eyeR":[0.73635,0.38099,1.4912,1.02456],"face":[0.75798,0.41517,1.5398,0.99221],"chest":[0.74942,1.09612,1.5926,0.95931]}},"crane":{"scale":[6.8242,1.3213,3.6094],"near":1.474,"far":3.952,"mix":[0.8,0.8,0.5],"at":{"c0":[-0.18239,0.21922,3.6046,0.42384],"c1":[-0.24513,0.27213,3.6086,0.42337],"c2":[-0.30864,0.27213,3.6086,0.42337],"c3":[-0.11812,0.27213,3.6086,0.42337],"c4":[-0.05462,0.27213,3.6086,0.42337],"tall":[0.35618,2.64938,1.6997,0.89887],"eyeL":[0.79582,0.38092,1.4942,1.02249],"eyeR":[0.73588,0.38092,1.4942,1.02249],"face":[0.75798,0.41517,1.5398,0.99221],"chest":[0.74942,1.09612,1.5926,0.95931]},"blink":[0.705,0.34,0.82625,0.42]}};
+
+</script>
+<script>
+/* The live 3-D stage behind the TV screens (WebGL2, no libraries).
+ *
+ * Every location was path-traced once per light: lamps (key), hearth (fire) and moonlight (storm), plus a depth map.
+ * The stage adds those lights back together sixty times a second, so the fire flickers, lightning really lights the
+ * room and the lamps can dip, while the depth map gives the camera a real drift. Flames, rain, mist, dust, breathing
+ * and blinking are drawn live on top, then bloom, film grain and a filmic tone curve finish the frame.
+ *
+ *   Stage.start(canvas)        -> false if WebGL2 is missing (the page then shows still pictures instead)
+ *   Stage.show(name, opts)     cross-fades to a scene. opts: { mood: 'normal'|'dim'|'reveal', dim: 0..1, shift: x }
+ *   Stage.lightning(strength)  one flash
+ */
+(function () {
+'use strict';
+const VS = `#version 300 es
+in vec2 p; out vec2 uv; void main(){ uv = p*.5+.5; uv.y = 1.-uv.y; gl_Position = vec4(p,0,1); }`;
+const HASH = `
+float h1(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y); }
+float fbm(vec2 p){ float s=0.,a=.5; for(int i=0;i<4;i++){ s+=a*vn(p); p=p*2.03+17.1; a*=.5; } return s; }`;
+const SCENE = `#version 300 es
+precision highp float; in vec2 uv; out vec4 o;
+uniform sampler2D K,F,S,D,B; uniform vec3 scale, lit; uniform vec2 near_far, off; uniform vec2 res; uniform float t, zoom, d0, alpha, mist, rainD, rainAmt, dust, flash, blink, breathe, shift; uniform vec4 blinkR; uniform vec4 fl[12]; uniform int nfl; uniform vec4 hearth; uniform vec4 chest; uniform vec4 eyes; uniform vec3 mistCol; uniform vec4 smoke;
+${HASH}
+float disp(vec2 p){ return texture(D,p).r; }
+float dist(float d){ return 1./(d*(1./near_far.x-1./near_far.y)+1./near_far.y); }
+float dOf(float z){ return clamp((1./z-1./near_far.y)/(1./near_far.x-1./near_far.y),0.,1.); }
+vec2 mir(vec2 p){ return abs(mod(p+1.,2.)-1.) ; }
+vec3 dec(sampler2D T, vec2 p, float s){ vec3 c=texture(T,p).rgb; return pow(c,vec3(2.2))*s; }
+void main(){
+  float A = res.x/res.y*(9./16.);                                   // cover-fit a 16:9 plate
+  vec2 q = uv-.5; if(A>1.) q.y/=A; else q.x*=A; q = q/zoom + .5; q.x += shift;
+  // breathing: the chest swells a little, the head follows
+  float nearMask = 0.;
+  if(breathe>0.){ vec2 c=(q-chest.xy)*vec2(16./9.,1.); float g=exp(-dot(c,c)/(chest.z*chest.z)); nearMask=smoothstep(chest.w*.82,chest.w,disp(q)); float b=sin(t*1.25)*.5+.5*sin(t*1.25-.6); q.y += breathe*.0032*b*g; q.x += breathe*(q.x-chest.x)*-.010*b*g; }
+  // parallax: walk the depth map from near to far until the ray meets it
+  vec2 p=q; float hN=1.; float pd=0.; vec2 pp=q;
+  for(int i=0;i<=22;i++){ float h=1.-float(i)/22.; vec2 c=q-off*(h-d0); float d=disp(clamp(c,.001,.999)); if(d>=h){ float a=d-h, b=max(hN-pd,1e-4); float w=b/(a+b); p=mix(pp,c,clamp(w,0.,1.)); break; } pp=c; hN=h; pd=d; p=c; }
+  p=clamp(p,vec2(.0015),vec2(.9985)); float d=disp(p), z=dist(d);
+  float wetZone = rainAmt>0. ? smoothstep(rainD,rainD*1.05,z) : 0.;
+  vec2 rp=p;
+  if(wetZone>0.){ // water running down the glass bends what is behind it
+    vec2 g=p*vec2(46.,9.); float id=floor(g.x); g.y-=t*(.25+.5*h1(vec2(id,3.)))+h1(vec2(id,7.))*9.; vec2 f=fract(g)-.5; f.x+=.22*sin(g.y*3.+id); float drop=smoothstep(.24,.0,length(f*vec2(1.,1.6)))*step(.45,h1(vec2(id,floor(g.y)))); rp+=drop*f*vec2(.010,.02)*wetZone; }
+  vec3 k=dec(K,rp,scale.x), f=dec(F,rp,scale.y), s=dec(S,rp,scale.z);
+  if(blink>0.){ vec2 b=(rp-blinkR.xy)/(blinkR.zw-blinkR.xy); if(all(greaterThan(b,vec2(0.)))&&all(lessThan(b,vec2(1.)))){ vec2 a=(rp-eyes.xy)*vec2(16./9.,1.), e=(rp-eyes.zw)*vec2(16./9.,1.); float r=chest.z*.105; float m=max(smoothstep(r,r*.72,length(a*vec2(.80,1.25))),smoothstep(r,r*.72,length(e*vec2(.80,1.25))))*blink; vec2 y=vec2(b.x,clamp(b.y,.01,.99)/3.); vec3 g=vec3(2.2);
+    k=mix(k,pow(texture(B,y).rgb,g)*scale.x,m); f=mix(f,pow(texture(B,y+vec2(0,1./3.)).rgb,g)*scale.y,m); s=mix(s,pow(texture(B,y+vec2(0,2./3.)).rgb,g)*scale.z,m); } }
+  vec3 col=k*lit.x+f*lit.y+s*lit.z;
+  // rain beyond the glass
+  if(rainAmt>0.){ float zz=mix(1.,wetZone,step(0.,rainD)); float r=0.; for(int i=0;i<3;i++){ float fi=float(i); vec2 g=(uv*vec2(res.x/res.y,1.)+vec2(uv.y*.10,0.))*vec2(34.+fi*22.,2.2+fi*.9); g.y-=t*(6.5-fi*1.1); float id=h1(vec2(floor(g.x),fi)); g.y+=id*17.; vec2 c=vec2(fract(g.x)-.5,fract(g.y)); float on=step(.62,h1(vec2(floor(g.x),floor(g.y)+fi*9.))); r+=on*smoothstep(.10,.0,abs(c.x))*smoothstep(0.,.5,c.y)*smoothstep(1.,.7,c.y)*(.5-.12*fi); } col+=r*rainAmt*zz*vec3(.55,.68,.9)*(.05+.16*lit.z); }
+  // mist hugging the distance
+  if(mist>0.){ float n=fbm(vec2(p.x*3.2-t*.035,p.y*5.+t*.012)+d); float m=clamp((1.-d)*1.15-.1,0.,1.)*smoothstep(.15,.95,n+.35*p.y)*mist; col=mix(col,mistCol*(.55+.8*lit.z),m*.75); }
+  // the hearth
+  if(hearth.w>0.){ vec2 c=hearth.xy+off*(dOf(hearth.w)-d0); vec2 g=(q-c)*vec2(16./9.,1.)/hearth.z; g.y=-g.y; if(abs(g.x)<.75&&g.y>-.15&&g.y<1.25){
+      float y=max(g.y,0.); float n=fbm(vec2(g.x*3.2,y*2.1-t*1.9)); float n2=fbm(vec2(g.x*7.+9.,y*4.2-t*3.3)); float w=.52-.30*y; float body=smoothstep(w,w*.15,abs(g.x+(n-.5)*.45*y)); float fl_=body*smoothstep(.12,.62,n*1.05+n2*.35+.30-y*1.02)*smoothstep(-.06,.10,g.y);
+      vec3 fc=mix(vec3(1.,.16,.015),vec3(1.,.62,.16),smoothstep(.25,.95,fl_)); fc=mix(fc,vec3(1.,.90,.55),smoothstep(.75,1.,fl_)*(1.-y)); float occ=smoothstep(dOf(hearth.w)+.09,dOf(hearth.w)+.03,d); col+=fc*fl_*2.6*lit.y*occ;
+      for(int i=0;i<9;i++){ float fi=float(i); float l=fract(t*(.16+.05*h1(vec2(fi,1.)))+h1(vec2(fi,2.))); vec2 e=vec2((h1(vec2(fi,4.))-.5)*.7+.10*sin(t*2.+fi*2.),l*1.15); col+=vec3(1.,.42,.08)*smoothstep(.016,.0,length(g-e))*(1.-l)*3.*lit.y; } } }
+  // candle flames
+  for(int i=0;i<nfl;i++){ vec2 c=fl[i].xy+off*(dOf(fl[i].w)-d0); vec2 g=(q-c)*vec2(16./9.,1.)/fl[i].z; g.y=-g.y; float r2=dot(g,g); if(r2<40.){ float fi=float(i); float fk=.82+.18*sin(t*11.+fi*5.)*sin(t*7.3+fi*3.); g.x+=(vn(vec2(t*2.2+fi*7.,0.))-.5)*.55*max(g.y+.4,0.); float y=g.y+.5; float w=.30*sqrt(clamp(y,0.,1.))*(1.-smoothstep(.15,1.35,y)); float b=smoothstep(w,w*.3,abs(g.x))*step(0.,y)*smoothstep(1.35,.9,y); float occ=smoothstep(dOf(fl[i].w)+.10,dOf(fl[i].w)+.04,d); vec3 fc=mix(vec3(.25,.35,1.),mix(vec3(1.,.86,.52),vec3(1.,.5,.12),smoothstep(.4,1.2,y)),smoothstep(.0,.25,y)); col+=(fc*b*3.4+vec3(1.,.48,.16)*.20*fk/(1.+r2*1.6))*occ*min(1.,lit.x*1.4); } }
+  // cigar smoke
+  if(smoke.w>0.){ vec2 g=(q-smoke.xy)*vec2(16./9.,1.)/smoke.z; g.y=-g.y; if(g.y>0.&&g.y<3.&&abs(g.x)<1.5){ float x=g.x+.5*(fbm(vec2(g.y*1.1-t*.22,3.))-.47)*g.y; float n=fbm(vec2(x*5.,g.y*2.-t*.45)); col+=vec3(.75,.78,.85)*.10*smoothstep(.10+.24*g.y,0.,abs(x))*n*smoothstep(3.,.8,g.y)*smoothstep(0.,.2,g.y)*(lit.x+lit.z); } }
+  // dust turning in the lamplight
+  if(dust>0.){ for(int i=0;i<3;i++){ float fi=float(i); float sc=9.+fi*6.; vec2 g=(uv+off*(.6-fi*.2)*1.4)*vec2(res.x/res.y,1.)*sc+vec2(t*.05*(1.+fi),-t*.035)+fi*31.; vec2 id=floor(g); vec2 r=vec2(h1(id),h1(id+7.)); vec2 c=fract(g)-.5-(r-.5)*.7-.12*vec2(sin(t*.5+r.x*9.),cos(t*.4+r.y*9.)); float a=step(.72,h1(id+3.)); col+=a*smoothstep(.030+.02*r.x,.0,length(c))*dust*(.25+.75*sin(t*.7+r.y*20.)*sin(t*.7+r.y*20.))*(k*.35*lit.x+vec3(.10,.075,.045)*lit.x+s*.2*lit.z); } }
+  o=vec4(col,alpha);
+}`;
+const DOWN = `#version 300 es
+precision highp float; in vec2 uv; out vec4 o; uniform sampler2D T; uniform vec2 px; uniform float cut;
+void main(){ vec2 u=vec2(uv.x,1.-uv.y); vec3 c=vec3(0.); for(int x=-1;x<=1;x+=2)for(int y=-1;y<=1;y+=2)c+=texture(T,u+vec2(x,y)*px).rgb; c*=.25; if(cut>0.){ float l=max(c.r,max(c.g,c.b)); c*=max(l-cut,0.)/max(l,1e-4); c=min(c,vec3(6.)); } o=vec4(c,1); }`;
+const BLUR = `#version 300 es
+precision highp float; in vec2 uv; out vec4 o; uniform sampler2D T; uniform vec2 dir;
+void main(){ vec2 u=vec2(uv.x,1.-uv.y); vec3 c=texture(T,u).rgb*.227; float w[4]=float[](.1946,.1216,.0541,.0162); for(int i=1;i<5;i++){ c+=(texture(T,u+dir*float(i)).rgb+texture(T,u-dir*float(i)).rgb)*w[i-1]; } o=vec4(c,1); }`;
+const POST = `#version 300 es
+precision highp float; in vec2 uv; out vec4 o; uniform sampler2D T,B1,B2; uniform float t, expo, dim, sat, blurry; uniform vec2 res; uniform vec3 tint;
+${HASH}
+vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
+void main(){ vec2 u=vec2(uv.x,1.-uv.y); vec2 c=u-.5; float r=dot(c,c);
+  vec3 a; a.r=texture(T,u+c*r*.0045).r; a.g=texture(T,u).g; a.b=texture(T,u-c*r*.0045).b;
+  vec3 b1=texture(B1,u).rgb, b2=texture(B2,u).rgb; a=mix(a,texture(B2,u).rgb*0.+a,0.); a+=b1*.55+b2*.75;
+  a*=expo*tint; float l=dot(a,vec3(.2126,.7152,.0722)); a=mix(vec3(l),a,sat); a=aces(a);
+  a=mix(a,a*a*(3.-2.*a),.35);                                                   // a little more bite in the mid-tones
+  a=pow(a,vec3(1./2.2)); a*=1.-smoothstep(.12,.62,r)*.62; a*=1.-dim;
+  float g=h1(gl_FragCoord.xy+fract(t)*vec2(311.,173.))-.5; a+=g*.030*(1.-.5*l); o=vec4(a,1); }`;
+
+let gl, cv, prog = {}, fbo = {}, quad, W = 0, H = 0, q = 1, running = false, half = null;
+const scenes = {}, loading = {};
+const T0 = performance.now();
+let cur = null, prev = null, fade = 1, fadeMs = 1800, tShow = 0, flashAt = [], mood = {}, moodTo = {}, blinkAt = 3, slow = 0, frames = 0, last = 0, acc = 0, base = 'assets/';
+const MOODS = { normal: { key: 1, fire: 1, storm: 1, expo: 1, sat: 1.06, dim: 0, tint: [1, 1, 1] },
+                dim: { key: .55, fire: .75, storm: .8, expo: .72, sat: .9, dim: .18, tint: [.95, .97, 1.06] },
+                reveal: { key: .10, fire: 1.0, storm: 1.7, expo: 1.0, sat: .85, dim: 0, tint: [1.05, .93, .95] } };
+// how each place behaves: rain threshold (metres), mist, dust, camera travel
+const LOOK = {
+  exterior:     { rain: 1, rainD: -1, mist: .85, mistCol: [.075, .10, .17], dust: 0, move: 1.1, storm: 1.0 },
+  study:        { rain: .8, rainD: 7.6, dust: .8, move: 1 }, library: { dust: 1, move: 1 }, gallery: { rain: 0, dust: .7, move: 1 },
+  conservatory: { rain: 1.2, rainD: 11, mist: .35, mistCol: [.05, .075, .12], dust: .15, move: 1 },
+  cellar:       { mist: .30, mistCol: [.05, .035, .022], dust: 1, move: 1 }, bedrooms: { dust: .6, move: 1 },
+  vivienne: { dust: .6, move: .7 }, marsh: { dust: .6, move: .7 }, clara: { dust: .5, move: .7 }, crane: { dust: .6, move: .7 }, vane: { dust: .5, move: .7, smoke: [.30, .98, .20] }, iris: { dust: .8, move: .7 } };
+
+function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+function program(fs) {
+  const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name.replace('[0]', ''); u[n] = gl.getUniformLocation(p, n); }
+  return { p, u };
+}
+function tex(img) {
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+  if (img) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, img); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  return t;
+}
+function target(w, h) { const t = tex(null); gl.texImage2D(gl.TEXTURE_2D, 0, half ? gl.RGBA16F : gl.RGBA8, w, h, 0, gl.RGBA, half ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, null); const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return { t, f, w, h }; }
+function resize() {
+  const w = Math.max(2, Math.round(Math.min(innerWidth * Math.min(devicePixelRatio || 1, 2), 2560) * q)), h = Math.max(2, Math.round(w * innerHeight / Math.max(1, innerWidth)));
+  if (w === W && h === H) return; W = cv.width = w; H = cv.height = h;
+  for (const k in fbo) { gl.deleteTexture(fbo[k].t); gl.deleteFramebuffer(fbo[k].f); }
+  const a = Math.max(2, w >> 2), b = Math.max(2, h >> 2), c = Math.max(2, w >> 4), d = Math.max(2, h >> 4);
+  fbo = { main: target(w, h), a1: target(a, b), a2: target(a, b), b1: target(c, d), b2: target(c, d) };
+}
+const image = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+
+function load(name) {
+  if (scenes[name]) return Promise.resolve(scenes[name]);
+  if (loading[name]) return loading[name];
+  const m = self.MANOR_SCENES[name], u = k => image(`${base}scenes/${name}-${k}.webp`);
+  return loading[name] = Promise.all([u('key'), u('fire'), u('storm'), u('depth'), m.blink ? u('blink') : null]).then(im => {
+    const s = scenes[name] = { name, m, L: LOOK[name] || {}, K: tex(im[0]), F: tex(im[1]), S: tex(im[2]), D: tex(im[3]), B: tex(im[4]) }, at = m.at;
+    s.flames = Object.keys(at).filter(k => /^c\d/.test(k)).slice(0, 12).flatMap(k => [at[k][0], at[k][1], at[k][3] * .030 * 16 / 9, at[k][2]]);
+    s.hearth = at.fire ? [at.fire[0], at.fire[1], at.fire[3] * .64 * 16 / 9, at.fire[2]] : [0, 0, 1, 0]; delete loading[name];
+    const old = Object.keys(scenes).filter(k => k !== name && scenes[k] !== cur && scenes[k] !== prev); while (old.length > 3) { const o = scenes[old[0]]; ['K', 'F', 'S', 'D', 'B'].forEach(k => gl.deleteTexture(o[k])); delete scenes[old.shift()]; }   // keep video memory modest
+    return s;
+  }).catch(e => { delete loading[name]; throw e; });
+}
+
+function start(canvas, assetBase) {
+  cv = canvas; if (assetBase) base = assetBase;
+  try {
+    gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' }); if (!gl) return false;
+    half = gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float');
+    prog = { scene: program(SCENE), down: program(DOWN), blur: program(BLUR), post: program(POST) };
+  } catch (e) { console.warn('Stage: ' + e.message); return false; }
+  quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); running = false; document.body.classList.add('noStage'); });
+  mood = Object.assign({ shift: 0, zoom: 1 }, MOODS.normal, { tint: [1, 1, 1] }); moodTo = Object.assign({}, mood); running = true; requestAnimationFrame(loop); return true;
+}
+let want = null;
+function show(name, o) {
+  o = o || {}; const M = MOODS[o.mood || 'normal']; moodTo = Object.assign({ shift: o.shift || 0, zoom: o.zoom || 1 }, M); if (o.dim !== undefined) moodTo.dim = o.dim;
+  want = name; if (!running || !self.MANOR_SCENES[name]) return Promise.resolve();
+  if (cur && cur.name === name) return Promise.resolve();
+  return load(name).then(s => { if (want !== name || (cur && cur.name === name)) return; prev = cur; cur = s; fade = prev ? 0 : 1; fadeMs = o.fade || 1600; tShow = now(); if (!prev) mood = Object.assign({}, moodTo, { expo: 0 }); }).catch(() => {});
+}
+const now = () => (performance.now() - T0) / 1000;
+function lightning(st) { const t = now(); st = st || 1; flashAt.push([t, st], [t + .26, st * .7]); }                     // two pulses, never a strobe
+function flashNow(t) { let f = 0; flashAt = flashAt.filter(a => t - a[0] < 1.6); for (const [a, s] of flashAt) if (t > a) f += s * Math.exp(-(t - a) * 7.5); return f; }
+const noise = x => { const i = Math.floor(x), f = x - i, h = n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); }, s = f * f * (3 - 2 * f); return h(i) + (h(i + 1) - h(i)) * s; };
+
+function drawScene(s, t, a) {
+  const { p, u } = prog.scene, m = s.m, L = s.L, f = flashNow(t); gl.useProgram(p);
+  [['K', s.K], ['F', s.F], ['S', s.S], ['D', s.D], ['B', s.B]].forEach(([n, x], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); gl.uniform1i(u[n], i); });
+  const fire = .78 + .34 * noise(t * 7.3) + .16 * (noise(t * 17) - .5), lamp = 1 + .035 * (noise(t * 3.1) - .5) - Math.min(.55, f * .5) * (noise(t * 23) > .35 ? 1 : .2);
+  gl.uniform3f(u.scale, ...m.scale); gl.uniform3f(u.lit, m.mix[0] * mood.key * lamp, m.mix[1] * mood.fire * fire, m.mix[2] * mood.storm * (.9 + .2 * noise(t * .23)) * (1 + f * 5.5) + f * .25);
+  gl.uniform2f(u.near_far, m.near, m.far); gl.uniform2f(u.res, W, H); gl.uniform1f(u.t, t % 3600); gl.uniform1f(u.alpha, a);
+  const mv = (L.move || 1), age = t - (s === cur ? tShow : tShow - 14); gl.uniform2f(u.off, mv * .0125 * Math.sin(t * .17 + .6), mv * .0055 * Math.sin(t * .23)); gl.uniform1f(u.d0, m.at.face ? .55 : .35);
+  gl.uniform1f(u.zoom, 1.045 * mood.zoom + mv * .05 * (1 - Math.exp(-Math.max(0, age) / 22))); gl.uniform1f(u.shift, mood.shift);
+  gl.uniform1f(u.mist, L.mist || 0); gl.uniform3f(u.mistCol, ...(L.mistCol || [0, 0, 0])); gl.uniform1f(u.rainAmt, L.rain && L.rainD ? L.rain : 0); gl.uniform1f(u.rainD, L.rainD || 0); gl.uniform1f(u.dust, L.dust || 0); gl.uniform1f(u.flash, f);
+  gl.uniform4fv(u.fl, new Float32Array(48).map((_, i) => s.flames[i] || 0)); gl.uniform1i(u.nfl, s.flames.length / 4); gl.uniform4f(u.hearth, ...s.hearth); gl.uniform4f(u.smoke, ...(L.smoke || [0, 0, 1]), L.smoke ? 1 : 0);
+  const at = m.at, dn = z => (1 / z - 1 / m.far) / (1 / m.near - 1 / m.far);
+  if (at.face) {
+    if (t > blinkAt + .24) blinkAt = t + 1.8 + Math.random() * 4.2; const b = Math.max(0, Math.min(1, 1.35 - Math.abs(t - blinkAt - .09) / .065));
+    gl.uniform1f(u.breathe, 1); gl.uniform4f(u.chest, at.chest[0], at.chest[1], at.chest[3] * .30 * 16 / 9, dn(at.chest[2] + .35)); gl.uniform4f(u.eyes, at.eyeL[0], at.eyeL[1], at.eyeR[0], at.eyeR[1]); gl.uniform1f(u.blink, m.blink ? b : 0); gl.uniform4f(u.blinkR, ...(m.blink || [0, 0, 1, 1]));
+  } else { gl.uniform1f(u.breathe, 0); gl.uniform1f(u.blink, 0); }
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+function pass(pr, to, inputs, set) {
+  gl.useProgram(pr.p); gl.bindFramebuffer(gl.FRAMEBUFFER, to ? to.f : null); gl.viewport(0, 0, to ? to.w : W, to ? to.h : H);
+  inputs.forEach(([n, x], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x.t); gl.uniform1i(pr.u[n], i); }); set && set(pr.u); gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+function frame(t, dt) {
+  resize(); const e = 1 - Math.exp(-dt * 1.9);
+  for (const k of ['key', 'fire', 'storm', 'expo', 'sat', 'dim', 'shift', 'zoom']) mood[k] += (moodTo[k] - mood[k]) * e; mood.tint = mood.tint.map((v, i) => v + (moodTo.tint[i] - v) * e);
+  if (!cur) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(.012, .010, .014, 1); gl.clear(gl.COLOR_BUFFER_BIT); return; }
+  if (fade < 1) fade = Math.min(1, fade + dt * 1000 / fadeMs);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo.main.f); gl.viewport(0, 0, W, H); gl.disable(gl.BLEND);
+  if (fade < 1 && prev) { drawScene(prev, t, 1); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); drawScene(cur, t, fade * fade * (3 - 2 * fade)); gl.disable(gl.BLEND); } else { drawScene(cur, t, 1); prev = null; }
+  pass(prog.down, fbo.a1, [['T', fbo.main]], u => { gl.uniform2f(u.px, 1 / W, 1 / H); gl.uniform1f(u.cut, .75); });
+  pass(prog.blur, fbo.a2, [['T', fbo.a1]], u => gl.uniform2f(u.dir, 1.4 / fbo.a1.w, 0)); pass(prog.blur, fbo.a1, [['T', fbo.a2]], u => gl.uniform2f(u.dir, 0, 1.4 / fbo.a1.h));
+  pass(prog.down, fbo.b1, [['T', fbo.a1]], u => { gl.uniform2f(u.px, 1 / fbo.a1.w, 1 / fbo.a1.h); gl.uniform1f(u.cut, 0); });
+  for (let i = 0; i < 2; i++) { pass(prog.blur, fbo.b2, [['T', fbo.b1]], u => gl.uniform2f(u.dir, 1.5 / fbo.b1.w, 0)); pass(prog.blur, fbo.b1, [['T', fbo.b2]], u => gl.uniform2f(u.dir, 0, 1.5 / fbo.b1.h)); }
+  pass(prog.post, null, [['T', fbo.main], ['B1', fbo.a1], ['B2', fbo.b1]], u => { gl.uniform1f(u.t, t % 97); gl.uniform1f(u.expo, mood.expo); gl.uniform1f(u.dim, mood.dim); gl.uniform1f(u.sat, mood.sat); gl.uniform2f(u.res, W, H); gl.uniform3f(u.tint, ...mood.tint); });
+}
+function loop() {
+  if (!running) return; requestAnimationFrame(loop);
+  if (Stage.manual) return;
+  const t = now(), dt = Math.min(.1, t - last); if (q <= .45 && t - last < .030) return; last = t; frame(t, dt);
+  // Keep it smooth on modest machines: if frames run long for a couple of seconds, draw fewer pixels.
+  acc += dt; frames++; if (acc > 2) { const ms = 1000 * acc / frames; if (ms > 27 && q > .4 && !document.hidden) q = Math.max(.4, q * .8); acc = frames = 0; }
+}
+// Fetches a scene's pictures into the browser cache ahead of time.
+function warm(name) { const m = self.MANOR_SCENES[name]; if (running && m && !scenes[name]) ['key', 'fire', 'storm', 'depth'].forEach(k => { new Image().src = `${base}scenes/${name}-${k}.webp`; }); }
+const Stage = self.Stage = { start, show, load, warm, lightning, frame, manual: false, info: () => ({ q, W, H, scene: cur && cur.name, fade }) };
+})();
+
+</script>
+<script>
 (function () {
 'use strict';
 const $ = id => document.getElementById(id);
@@ -2924,6 +3148,16 @@ const cleanName = s => String(s || '').replace(/[<>&"]/g, '').trim().slice(0, 16
 const suspect = id => S.suspects.find(s => s.id === id);
 const mmss = ms => { const t = Math.max(0, Math.round(ms / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
 const joinUrl = () => location.origin + location.pathname + '?join=' + NET.code;
+
+// ---------------------------------------------------------------- pictures
+// Interviews are set around the suspect, searches around the room; both name a rendered scene in assets/.
+const sceneOf = o => o.suspect || o.id;
+const still = n => `assets/stills/${n}.jpg`, face = id => still(id + '-card');
+const cardArt = o => o.suspect ? face(o.suspect) : still(o.id);
+const cardName = o => o.suspect ? suspect(o.suspect).name : o.name;
+const ICON = { on: '<path d="M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>', off: '<path d="M4 10v4h4l5 4V6L8 10zM17 10l4 4M21 10l-4 4"/>', tick: '<path d="M5 13l4.5 4.5L19 7"/>' };
+const icon = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
+function setScene(name, o) { Stage.show(name, o); $('still').style.backgroundImage = `url(${still(name)})`; }
 
 const QS = new URLSearchParams(location.search);
 const NET = {
@@ -2956,7 +3190,7 @@ function netStatus() {
 // ================================================================= the TV (host)
 let G = null;                    // the full game state (TV only)
 let lastPhase = null, verdictStep = 0, verdictTimer = null;
-const UI = { resultUntil: 0 };
+const UI = { resultUntil: 0, line: 0, lineTimer: null, page: 1 };
 
 function saveGame() { lsSet('mmState', JSON.stringify(G)); }
 function broadcast() {
@@ -3002,122 +3236,150 @@ setInterval(() => {
 function tvAct(fn) { return () => { fn(); broadcast(); }; }
 
 function renderTvLobby() {
+  setScene('exterior');
   $('lobbyCode').textContent = NET.code;
   $('lobbyUrl').textContent = (location.host + location.pathname).replace(/\/$/, '');
-  $('lobbySeats').innerHTML = G.players.map(p => `<span class="seat ${NET.online[p.phone] ? '' : 'off'}">${esc(p.name)}<button data-rm="${p.id}" title="Remove">✕</button></span>`).join('')
-    || '<span class="lead">Nobody here yet…</span>';
-  $('lobbySeats').querySelectorAll('[data-rm]').forEach(b => { b.onclick = tvAct(() => E.removePlayer(G, +b.dataset.rm)); });
+  const list = G.players.map(p => p.id + p.name + !!NET.online[p.phone]).join('|') || 'none';
+  if ($('lobbySeats').dataset.key !== list) {
+    $('lobbySeats').dataset.key = list;
+    $('lobbySeats').innerHTML = G.players.map(p => `<span class="seat plate ${NET.online[p.phone] ? '' : 'off'}">${esc(p.name)}<button data-rm="${p.id}" title="Remove" aria-label="Remove ${esc(p.name)}">✕</button></span>`).join('') || '<span class="lead">The house is waiting for its detectives.</span>';
+    $('lobbySeats').querySelectorAll('[data-rm]').forEach(b => { b.onclick = tvAct(() => E.removePlayer(G, +b.dataset.rm)); });
+  }
   $('lengths').querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.len === G.length));
   const n = G.players.length;
   $('startBtn').disabled = n < E.MIN_PLAYERS;
   $('lobbyNote').textContent = n < E.MIN_PLAYERS ? `Waiting for at least ${E.MIN_PLAYERS} players (up to ${E.MAX_PLAYERS}).` : `${n} detectives ready. Begin whenever you like.`;
 }
 
-function castHtml(counts, pick) {
-  return S.suspects.map(s => `<div class="who ${pick === s.id ? 'pick' : ''}" style="--c:${s.colour}"><div class="ic">${s.icon}</div><b>${esc(s.name)}</b>${counts ? `<div class="votes">${counts[s.id] ? '★'.repeat(counts[s.id]) : ''}</div>` : `<div>${esc(s.role)}</div>`}</div>`).join('');
+function castHtml() {
+  return S.suspects.map(s => { const seen = G.visited.includes('i-' + s.id); return `<div class="who ${seen ? 'seen' : ''}" style="--c:${s.colour}"><img src="${face(s.id).replace('-card', '-face')}" alt=""><div><b>${esc(s.name)}</b>${seen ? '<small>Interviewed</small>' : ''}</div></div>`; }).join('');
 }
-function optHtml(o, extra = '') {
-  return `<div class="opt ${extra}" data-o="${o.id}"><span class="ic">${o.icon}</span><span>${esc(o.name)}</span><span class="n"></span><span class="bar" style="width:0"></span></div>`;
-}
+const pcard = (id, cls, art, name, n) => `<div class="pc ${cls}" data-o="${id}" style="--n:${n};background-image:url(${art})"><span class="nm">${esc(name)}</span><span class="n"></span></div>`;
+const optHtml = (o, n) => pcard(o.id, o.suspect ? 'sus' : 'room', cardArt(o), cardName(o), n);
+const lineupHtml = roles => S.suspects.map((s, i) => pcard(s.id, 'sus', face(s.id), s.name, i).replace('</span>', (roles ? `<small>${esc(s.role)}</small>` : '') + '</span>')).join('');
 function chipsHtml(map) {
-  return `<div class="chips">${G.players.map(p => `<span class="chip ${map[p.id] !== undefined ? 'on' : ''}">${map[p.id] !== undefined ? '✓ ' : ''}${esc(p.name)}</span>`).join('')}</div>`;
+  return `<div class="chips">${G.players.map(p => `<span class="chip ${map[p.id] !== undefined ? 'on' : ''}">${map[p.id] !== undefined ? icon('tick') + ' ' : ''}${esc(p.name)}</span>`).join('')}</div>`;
 }
+const pips = () => { const n = E.totalRounds(G); let h = ''; for (let i = 1; i <= n; i++) h += `<i class="${i < G.rounds ? 'on' : i === G.rounds ? 'now' : ''}"></i>`; return h; };
 
 function renderTv() {
   if (!G) return;
-  if (G.phase === 'lobby') { showScreen('tvLobby'); renderTvLobby(); return; }
+  document.body.classList.toggle('bars', G.phase === 'prologue');
+  if (G.phase === 'lobby') { lastPhase = null; showScreen('tvLobby'); renderTvLobby(); return; }
   showScreen('tvGame');
   const changed = lastPhase !== G.phase + '|' + G.current;
   lastPhase = G.phase + '|' + G.current;
   $('tvRound').textContent = G.phase === 'prologue' ? '' : G.phase === 'accuse' || G.phase === 'verdict' ? 'The accusation' : G.phase === 'vote' || G.phase === 'result' ? `Choosing investigation ${G.rounds + 1} of ${E.totalRounds(G)}` : G.rounds === 0 ? 'The crime scene' : `Investigation ${G.rounds} of ${E.totalRounds(G)}`;
-  $('tvBoard').innerHTML = G.visited.map(id => `<span title="${esc(E.option(id).name)}">${E.option(id).icon}</span>`).join('');
+  $('tvBoard').innerHTML = G.phase === 'prologue' || G.phase === 'verdict' ? '' : pips();
   const M = $('tvMain');
-  $('tvCast').classList.toggle('hidden', G.phase === 'accuse' || G.phase === 'verdict' || G.phase === 'prologue');
-  if (G.phase !== 'accuse' && G.phase !== 'verdict') $('tvCast').innerHTML = castHtml();
+  $('tvCast').classList.toggle('hidden', G.phase !== 'discuss');
+  if (changed) { clearTimeout(UI.lineTimer); if (G.phase === 'discuss') $('tvCast').innerHTML = castHtml(); }
 
   if (G.phase === 'prologue') {
     if (changed) {
-      M.innerHTML = `<div class="prologue">${S.prologue.map(t => `<p>${esc(t)}</p>`).join('')}</div><div id="tvSub"></div><div class="tvBtns"><button id="goStudy">Enter the study</button></div>`;
-      M.querySelectorAll('.prologue p').forEach((p, i) => setTimeout(() => p.classList.add('in'), 600 + i * 2600));
+      M.innerHTML = `<div class="crawl"><div id="tvLine"></div><div class="foot"><div id="tvSub"></div><div class="tvBtns"><button class="quiet" id="again">Hear it again</button><button id="goStudy">Enter the study</button></div></div></div>`;
       $('goStudy').onclick = tvAct(() => { E.openCrimeScene(G, Date.now()); thunder(); });
+      $('again').onclick = () => tellStory(0); tellStory(0);
+      Stage.warm('study');
     }
-    $('tvSub').innerHTML = `<p class="hint">Press <b>Ready</b> on your phone when you’ve heard the story.</p>${chipsHtml(G.ready)}`;
+    $('tvSub').innerHTML = chipsHtml(G.ready);
   } else if (G.phase === 'discuss') {
     const o = E.option(G.current), last = E.roundsLeft(G) <= 0;
     if (changed) {
-      M.innerHTML = `<div class="sceneIcon">${o.icon}</div><div class="sceneName">${esc(o.name)}</div><p class="sceneText">${esc(o.tv)}</p>
-        <p class="hint">Check your phones. Each of you found something different. Share what you know, and discuss.</p>
-        <div class="timer" id="tvTimer"></div><div id="tvSub"></div>
-        <div class="tvBtns"><button id="goNext">${last ? 'Make the accusation' : 'Vote on what’s next'}</button>${last ? '' : '<button class="quiet" id="goAccuse">We know who did it</button>'}</div>`;
+      setScene(sceneOf(o), { fade: 2200 });
+      const fresh = Date.now() - G.discussSince < 4000, name = cardName(o), sub = G.rounds === 0 ? 'The crime scene' : o.suspect ? suspect(o.suspect).role : 'You search the room';
+      M.innerHTML = `${fresh ? `<div class="titleCard"><h2 class="leaf">${esc(name)}</h2><div class="rule"><i></i></div><p>${esc(sub)}</p></div>` : ''}
+        <div class="scene ${fresh ? 'wait' : ''}"><div class="copy"><h2 class="leaf">${esc(name)}</h2><p class="sceneText">${esc(o.tv)}</p>
+        <p class="hint">Check your phones. Each of you found something different.</p></div>
+        <div class="foot"><div class="timer" id="tvTimer"></div><div id="tvSub" style="flex:1"></div>
+        <div class="tvBtns">${last ? '' : '<button class="quiet" id="goAccuse">We know who did it</button>'}<button id="goNext">${last ? 'Make the accusation' : 'Vote on what’s next'}</button></div></div></div>`;
       $('goNext').onclick = tvAct(() => E.afterDiscussion(G, Date.now()));
       if (!last) $('goAccuse').onclick = tvAct(() => E.startAccusation(G, Date.now()));
+      setTimeout(() => { if (G.phase === 'discuss') E.remaining(G).forEach(id => { new Image().src = cardArt(E.option(id)); }); }, 5000);
     }
-    $('tvSub').innerHTML = `<p class="hint">Press <b>Ready</b> on your phone when you’re ready to ${last ? 'accuse' : 'vote'}.</p>${chipsHtml(G.ready)}`;
+    $('tvSub').innerHTML = `<p class="hint" style="margin:0 0 .4em">Press <b>Ready</b> on your phone when you’re ready to ${last ? 'accuse' : 'vote'}.</p>${chipsHtml(G.ready)}`;
   } else if (G.phase === 'vote' || G.phase === 'result') {
     const opts = E.remaining(G).map(E.option);
-    if ((changed && G.phase === 'vote') || !M.querySelector('.optGrid')) {
-      M.innerHTML = `<h2>Where next?</h2><p class="hint">Vote on your phone. Most votes wins.</p>
-        <div class="optGrid"><div class="groupLbl">Interview</div>${opts.filter(o => o.kind === 'interview').map(o => optHtml(o)).join('')}
-        <div class="groupLbl">Search</div>${opts.filter(o => o.kind === 'search').map(o => optHtml(o)).join('')}</div>
-        <div class="timer" id="tvTimer"></div><div id="tvSub"></div><div class="tvBtns"><button class="quiet" id="goClose">Close the vote</button></div>`;
+    if ((changed && G.phase === 'vote') || !M.querySelector('.deck')) {
+      setScene(sceneOf(E.option(G.current)), { mood: 'dim', dim: .38 });
+      const a = opts.filter(o => o.kind === 'interview'), b = opts.filter(o => o.kind === 'search');
+      M.innerHTML = `<div class="deck"><div id="tvHead"><h2 class="leaf">Where next?</h2></div>
+        <div class="rowc">${a.map((o, i) => optHtml(o, i)).join('')}</div><div class="rowc">${b.map((o, i) => optHtml(o, i + a.length)).join('')}</div>
+        <div class="foot"><div class="timer" id="tvTimer"></div><div id="tvSub"></div><div class="tvBtns"><button class="quiet" id="goClose">Close the vote</button></div></div></div>`;
       $('goClose').onclick = tvAct(() => { E.closeVote(G); UI.resultUntil = Date.now() + 5000; });
       if (G.phase === 'result' && !UI.resultUntil) UI.resultUntil = Date.now() + 5000;
     }
     if (G.phase === 'vote') $('tvSub').innerHTML = chipsHtml(Object.fromEntries(Object.keys(G.votes).map(k => [k, 1])));
     if (G.phase === 'result' && G.tally) {
-      const { counts, winner, top } = G.tally;
-      $('tvTimer') && ($('tvTimer').textContent = '');
-      $('tvSub') && ($('tvSub').innerHTML = `<h2>${E.option(winner).icon} ${esc(E.option(winner).name)}</h2>${G.tieBreak ? '<p class="hint">A tie, settled by the toss of a coin.</p>' : ''}`);
+      const { counts, winner } = G.tally, w = E.option(winner); Stage.warm(sceneOf(w));
+      $('tvTimer').textContent = ''; $('tvHead').innerHTML = `<h2 class="leaf">${esc(cardName(w))}</h2>`;
+      $('tvSub').innerHTML = `<p class="hint">${G.tieBreak ? 'A tie, settled by the toss of a coin.' : 'The vote is in.'}</p>`;
       const close = $('goClose'); if (close) close.remove();
-      M.querySelectorAll('.opt').forEach(el => {
-        const c = counts[el.dataset.o] || 0;
-        el.querySelector('.n').textContent = c || '';
-        el.querySelector('.bar').style.width = top ? (100 * c / top) + '%' : '0';
+      M.querySelectorAll('.pc').forEach(el => {
+        el.querySelector('.n').textContent = counts[el.dataset.o] || '';
         el.classList.toggle('win', el.dataset.o === winner); el.classList.toggle('lose', el.dataset.o !== winner);
       });
     }
   } else if (G.phase === 'accuse') {
     if (changed) {
-      M.innerHTML = `<h2 style="font-size:clamp(2rem,6vh,3.4rem)">Who killed Sir Edmund Hale?</h2><p class="hint">Make your accusation on your phone. Talk it over first, if you like.</p>
-        <div class="cast" style="width:100%">${castHtml()}</div><div class="timer" id="tvTimer"></div><div id="tvSub"></div>
-        <div class="tvBtns"><button class="quiet" id="goReveal">Reveal the accusations</button></div>`;
+      setScene('study', { mood: 'dim', dim: .3 });
+      M.innerHTML = `<div class="deck lineup"><div><h2 class="leaf">Who killed Sir Edmund Hale?</h2><p class="hint">Make your accusation on your phone. Talk it over first, if you like.</p></div>
+        <div class="rowc">${lineupHtml()}</div>
+        <div class="foot"><div class="timer" id="tvTimer"></div><div id="tvSub"></div><div class="tvBtns"><button class="quiet" id="goReveal">Reveal the accusations</button></div></div></div>`;
       $('goReveal').onclick = tvAct(() => E.closeAccusation(G));
-      thunder(0.7);
+      thunder(0.7); Stage.warm(S.killer);
     }
     $('tvSub').innerHTML = chipsHtml(Object.fromEntries(Object.keys(G.accusations).map(k => [k, 1])));
   } else if (G.phase === 'verdict') {
-    if (changed) { verdictStep = G.revealed ? 1 : 0; clearTimeout(verdictTimer); }
-    renderVerdict(changed);
+    if (changed) { verdictStep = G.revealed ? 1 : 0; clearTimeout(verdictTimer); renderVerdict(); }
   }
   tickTv();
 }
 
-function renderVerdict(fresh) {
+// The prologue plays like a film: one line at a time over the house, then the suspects step forward.
+const STORY_SCENES = ['exterior', 'gallery', 'study', 'exterior', 'exterior'];
+function tellStory(i) {
+  clearTimeout(UI.lineTimer); const box = $('tvLine'); if (!box || G.phase !== 'prologue') return;
+  const n = S.prologue.length, end = i === n - 1; setScene(STORY_SCENES[i] || 'exterior', end ? { mood: 'dim', dim: .2 } : { fade: 2400 });
+  box.innerHTML = `${end ? `<div class="rowc">${lineupHtml(true)}</div>` : ''}<p class="line">${esc(S.prologue[i])}</p>`; $('again').style.visibility = end ? '' : 'hidden';
+  if (i === 2 || end) thunder(.6);
+  if (!end) UI.lineTimer = setTimeout(() => tellStory(i + 1), 3200 + S.prologue[i].length * 48);
+}
+
+// Where each part of the solution is shown.
+const SOLUTION_SCENES = { 1: 'gallery', 2: 'study', 3: 'library', 4: 'study', 5: 'conservatory' };
+function renderVerdict() {
   const v = E.verdict(G), M = $('tvMain');
-  if (verdictStep === 0 && fresh) {
-    M.innerHTML = `<h2>The accusations</h2><div class="cast" style="width:100%">${castHtml(v.counts)}</div>
-      <div class="verdictList">${v.players.map(p => `<div class="vrow" data-r="${p.right ? 1 : 0}">${esc(p.name)} accused <b>${p.accused ? esc(suspect(p.accused).short) : 'nobody'}</b></div>`).join('')}</div>
-      <div class="tvBtns"><button id="goTruth" class="hidden">Reveal the truth</button></div>`;
-    M.querySelectorAll('.vrow').forEach((r, i) => setTimeout(() => r.classList.add('in'), 400 + i * 500));
-    const wait = 600 + v.players.length * 500 + 1500;
-    verdictTimer = setTimeout(() => { $('goTruth').classList.remove('hidden'); }, wait);
-    $('goTruth').onclick = () => { verdictStep = 1; thunder(1); E.revealKiller(G); broadcast(); renderVerdict(true); };
-  } else if (verdictStep === 1 && fresh) {
-    M.innerHTML = `<h2 style="font-size:clamp(2rem,6vh,3.4rem)">It was ${esc(suspect(v.killer).name)}.</h2><div class="cast" style="width:100%">${castHtml(v.counts, v.killer)}</div>
-      <div class="verdictList">${v.players.map(p => `<div class="vrow in ${p.right ? 'right' : 'wrong'}">${p.right ? '✔' : '✘'} ${esc(p.name)}: ${p.right ? 'right' : 'wrong'}</div>`).join('')}</div>
-      <div class="tvBtns"><button id="goSolve">How it was done</button></div>`;
-    $('goSolve').onclick = () => { verdictStep = 2; renderVerdict(true); };
-  } else if (verdictStep === 2 && fresh) {
-    M.innerHTML = `<div class="solution">${S.solution.map(t => `<p>${esc(t)}</p>`).join('')}<p class="herr">${S.herrings.map(esc).join('<br>')}</p></div>
-      <div class="tvBtns"><button id="goAgain" class="quiet">New game</button></div>`;
-    $('goAgain').onclick = () => { lsSet('mmState', null); const players = G.players.map(p => ({ name: p.name, phone: p.phone })); G = E.createGame({ players, length: G.length }); lastPhase = null; broadcast(); };
+  if (verdictStep === 0) {
+    setScene('study', { mood: 'dim', dim: .35 });
+    let k = 0; const tagsFor = id => v.players.filter(p => p.accused === id).map(p => `<span class="tag" style="--r:${(p.id * 37 % 9) - 4}deg;animation-delay:${900 + 550 * k++}ms">${esc(p.name)}</span>`).join('');
+    const none = v.players.filter(p => !p.accused);
+    M.innerHTML = `<div class="deck lineup tags"><h2 class="leaf">The accusations</h2><div class="rowc" style="align-items:flex-start">${S.suspects.map((s, i) => `<div class="tagcol">${pcard(s.id, 'sus', face(s.id), s.name, i)}${tagsFor(s.id)}</div>`).join('')}</div>
+      ${none.length ? `<p class="hint">${none.map(p => esc(p.name)).join(', ')} accused nobody.</p>` : ''}
+      <div class="tvBtns" style="justify-content:center;min-height:3em"><button id="goTruth" class="hidden">Reveal the truth</button></div></div>`;
+    verdictTimer = setTimeout(() => { const b = $('goTruth'); if (b) b.classList.remove('hidden'); }, 1900 + v.players.length * 550);
+    $('goTruth').onclick = () => { verdictStep = 1; E.revealKiller(G); broadcast(); renderVerdict(); thunder(1.3); setTimeout(() => thunder(.8), 2600); };
+  } else if (verdictStep === 1) {
+    setScene(v.killer, { mood: 'reveal', fade: 900, zoom: 1.1 });
+    M.innerHTML = `<div class="reveal"><p class="it">It was</p><h2 class="leaf">${esc(suspect(v.killer).name)}</h2>
+      <div class="marks">${v.players.map(p => `<span class="mark ${p.right ? 'right' : 'wrong'}">${esc(p.name)} was ${p.right ? 'right' : 'wrong'}</span>`).join('')}</div>
+      <div class="tvBtns"><button id="goSolve">How it was done</button></div></div>`;
+    $('goSolve').onclick = () => { verdictStep = 2; UI.page = 1; renderVerdict(); };
+  } else {
+    const n = S.solution.length, i = UI.page, end = i >= n;
+    setScene(end ? 'cellar' : SOLUTION_SCENES[i] || 'exterior', { fade: 1500 });
+    M.innerHTML = `<div class="chapter">${end ? `<h2 class="leaf">And the others?</h2><ul>${S.herrings.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : `<p>${esc(S.solution[i])}</p>`}
+      <div class="tvBtns"><button class="quiet" id="goBack">Back</button>${end ? '<button id="goAgain">New game</button>' : '<button id="goOn">Next</button>'}</div></div>`;
+    $('goBack').onclick = () => { if (UI.page > 1) UI.page--; else verdictStep = 1; renderVerdict(); };
+    if (!end) { $('goOn').onclick = () => { UI.page++; renderVerdict(); }; if (SOLUTION_SCENES[i + 1]) Stage.warm(SOLUTION_SCENES[i + 1]); }
+    else $('goAgain').onclick = () => { lsSet('mmState', null); const players = G.players.map(p => ({ name: p.name, phone: p.phone })); G = E.createGame({ players, length: G.length }); lastPhase = null; broadcast(); };
   }
 }
 
 function tickTv() {
   const t = $('tvTimer'); if (!t || !G) return;
   const now = Date.now();
-  if (G.phase === 'discuss') t.textContent = G.discussSince ? '🕰 ' + mmss(now - G.discussSince) : '';
+  if (G.phase === 'discuss') t.textContent = G.discussSince ? mmss(now - G.discussSince) : '';
   else if (G.phase === 'vote' || G.phase === 'accuse') t.textContent = mmss(G.deadline - now);
 }
 
@@ -3141,7 +3403,7 @@ function startRainSound() {
   src.connect(hp).connect(g).connect(ctx.destination); src.start(); SND.rain = { src, g };
 }
 function thunder(strength = 1) {
-  $('flash').classList.remove('on'); void $('flash').offsetWidth; $('flash').classList.add('on');
+  Stage.lightning(matchMedia('(prefers-reduced-motion:reduce)').matches ? strength * .2 : strength);
   const ctx = SND.on && audio(); if (!ctx) return;
   setTimeout(() => {
     const src = ctx.createBufferSource(); src.buffer = noiseBuffer(ctx, 5);
@@ -3152,20 +3414,11 @@ function thunder(strength = 1) {
   }, 300 + Math.random() * 600);
 }
 function setSound(on) {
-  SND.on = on; lsSet('mmSound', on ? 'on' : 'off'); $('muteBtn').textContent = on ? '🔊' : '🔇';
+  SND.on = on; lsSet('mmSound', on ? 'on' : 'off'); $('muteBtn').innerHTML = icon(on ? 'on' : 'off');
   if (!on && SND.rain) { SND.rain.src.stop(); SND.rain = null; } else if (on) startRainSound();
 }
-function startRain() {
-  const c = $('rain'); c.classList.remove('hidden');
-  const ctx = c.getContext('2d'); let drops = [];
-  const size = () => { c.width = innerWidth; c.height = innerHeight; drops = Array.from({ length: Math.round(innerWidth / 6) }, () => ({ x: Math.random() * c.width, y: Math.random() * c.height, v: 9 + Math.random() * 9, l: 10 + Math.random() * 18 })); };
-  size(); addEventListener('resize', size);
-  (function frame() {
-    ctx.clearRect(0, 0, c.width, c.height); ctx.strokeStyle = 'rgba(170,185,220,.35)'; ctx.lineWidth = 1; ctx.beginPath();
-    for (const d of drops) { ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - 2, d.y + d.l); d.y += d.v; d.x -= 0.6; if (d.y > c.height) { d.y = -20; d.x = Math.random() * c.width * 1.05; } }
-    ctx.stroke(); requestAnimationFrame(frame);
-  })();
-  (function storm() { setTimeout(() => { if (G && G.phase !== 'lobby') thunder(0.4 + Math.random() * 0.4); storm(); }, 25000 + Math.random() * 35000); })();
+function startStorm() {
+  setTimeout(() => { if (G) thunder(0.35 + Math.random() * 0.5); startStorm(); }, 22000 + Math.random() * 30000);
 }
 
 // ================================================================= the phones
@@ -3192,39 +3445,43 @@ function renderPhone() {
   }
   showScreen('phoneGame');
   document.body.classList.add('phone');
-  $('pName').textContent = '🕵️ ' + my.name;
+  $('pName').textContent = my.name;
   const key = P.phase + '|' + P.current;
   const fresh = key !== lastPhoneKey; lastPhoneKey = key;
   if (fresh && P.phase === 'discuss') { tab = 'clues'; if (navigator.vibrate) navigator.vibrate(120); }
   if (fresh && (P.phase === 'accuse')) tab = 'cast';
   $('tabClues').classList.toggle('sel', tab === 'clues'); $('tabCast').classList.toggle('sel', tab === 'cast');
-  renderPhoneBody(my); renderPhoneAction(my);
+  const cur = P.current && P.phase === 'discuss' ? sceneOf(E.option(P.current)) : P.phase === 'accuse' || P.phase === 'verdict' ? 'study' : 'exterior';
+  document.body.style.setProperty('--bg', `url(${still(cur)})`); document.body.style.setProperty('--bgx', S.suspects.some(s => s.id === cur) ? '82%' : '50%');
+  renderPhoneBody(my, fresh); renderPhoneAction(my);
   if (fresh) window.scrollTo(0, 0);
 }
 
-function renderPhoneBody(my) {
+function renderPhoneBody(my, fresh) {
   const B = $('pBody');
-  if (P.phase === 'lobby') { B.innerHTML = `<div class="center"><div class="big">🕯️</div><p>You’re in. Watch the TV.</p><p class="lead">Once the game begins, your clues will appear here. Nobody else sees your phone, so tell the others what you find (or keep it to yourself…).</p></div>`; return; }
+  if (P.phase === 'lobby') { B.innerHTML = `<div class="mid"><h2 class="leaf">You’re in</h2><p>Watch the TV.</p><p class="lead">Once the game begins, your clues will appear here. Nobody else sees your phone, so tell the others what you find (or keep it to yourself…).</p></div>`; return; }
   if (tab === 'cast') {
-    B.innerHTML = `<div class="secLbl">The victim</div><div class="suspect" style="--c:#555"><span class="ic">⚰️</span><div>Sir Edmund Hale<small>Collector and financier. Found dead in his study at midnight, aged seventy.</small></div></div>
-      <div class="secLbl">The suspects</div>${S.suspects.map(s => `<div class="suspect" style="--c:${s.colour}"><span class="ic">${s.icon}</span><div>${esc(s.name)}<small>${esc(s.role)}</small></div></div>`).join('')}`;
+    B.innerHTML = `<div class="secLbl" style="margin-top:4px">The victim</div><div class="suspect" style="--c:#6d6152"><img src="${still('edmund-card')}" alt=""><div><b>Sir Edmund Hale</b><small>Collector and financier. Found dead in his study at midnight, aged seventy.</small></div></div>
+      <div class="secLbl">The suspects</div>${S.suspects.map(s => `<div class="suspect" style="--c:${s.colour}"><img src="${face(s.id)}" alt=""><div><b>${esc(s.name)}</b><small>${esc(s.role)}</small></div></div>`).join('')}`;
     return;
   }
   const clues = (HAND && HAND.clues) || [];
-  if (P.phase === 'prologue' || !clues.length) {
-    B.innerHTML = `<div class="center"><div class="big">📺</div><p>Listen to the TV.</p><p class="lead">${P.phase === 'prologue' ? 'Press Ready when you’ve heard the story.' : 'Your clues will arrive with the next scene.'}</p></div>`; return;
-  }
-  const latest = P.current;
-  const order = P.visited.slice().reverse();
-  let html = '';
+  if (P.phase === 'prologue') { B.innerHTML = `<h3 class="leaf">The story so far</h3><div class="story">${S.prologue.map(t => `<p>${esc(t)}</p>`).join('')}</div>`; return; }
+  if (!clues.length) { B.innerHTML = `<div class="mid"><h2 class="leaf">Watch the TV</h2><p class="lead">Your clues will arrive with the next scene.</p></div>`; return; }
+  const latest = P.current, order = P.visited.slice().reverse();
+  let html = '', n = 0;
   if (P.phase === 'discuss' && clues.some(c => c.opt === latest)) html += `<div class="tip">Only you have these clues. Tell the others what you found, in your own words.</div>`;
   for (const id of order) {
     const mine = clues.filter(c => c.opt === id); if (!mine.length) continue;
-    const o = E.option(id);
-    html += `<div class="secLbl">${o.icon} ${esc(o.name)}</div>` + mine.map(c => `<div class="clue ${id === latest && P.phase === 'discuss' ? 'new' : ''}"><div class="src">${esc(o.kind === 'interview' ? 'Interview' : 'Search')}</div>${esc(E.clueText(c))}</div>`).join('');
+    const o = E.option(id), isNew = id === latest && P.phase === 'discuss';
+    html += `<div class="hero ${isNew ? '' : 'old'}" style="background-image:url(${still(sceneOf(o))})"><h3>${esc(cardName(o))}</h3></div>` + mine.map(c => { const t = E.clueText(c); return `<div class="clue ${o.suspect ? 'said' : ''} ${isNew && freshClues(c) ? 'new' : ''}" style="--n:${n++};--r:${((c.clue * 53 + id.length * 7) % 5 - 2) * .35}deg">${isNew ? '<span class="stamp">New</span>' : ''}${esc(t)}</div>`; }).join('');
   }
-  B.innerHTML = html;
+  if (B.dataset.html !== html || !B.querySelector('.clue')) { B.innerHTML = html; B.dataset.html = html; }
 }
+// Clue cards drop in once, the first time they are shown, not on every update from the TV.
+const seenClues = {};
+function freshClues(c) { const k = c.opt + c.clue; if (!seenClues[k]) seenClues[k] = Date.now(); return Date.now() - seenClues[k] < 1500; }
+const pick = (attr, id, art, name, sel, cls) => `<button class="pcard ${cls || ''} ${sel ? 'sel' : ''}" data-${attr}="${id}" aria-pressed="${sel}" style="background-image:url(${art})"><span>${esc(name)}</span></button>`;
 
 function renderPhoneAction(my) {
   const A = $('pAction');
@@ -3232,31 +3489,32 @@ function renderPhoneAction(my) {
   if (P.phase === 'prologue' || P.phase === 'discuss') {
     const last = P.phase === 'discuss' && P.roundsLeft <= 0;
     const label = P.phase === 'prologue' ? 'Ready' : last ? 'Ready to accuse' : 'Ready to vote';
-    A.innerHTML = `<button id="readyBtn" class="${ready ? 'sel' : ''}">${ready ? '✓ Ready (tap to undo)' : label}</button>`;
+    A.innerHTML = `<button id="readyBtn" class="${ready ? 'sel' : ''}">${ready ? icon('tick') + ' Ready (tap to undo)' : label}</button>`;
     $('readyBtn').onclick = () => act({ type: 'ready', on: !ready });
   } else if (P.phase === 'vote') {
-    const mine = HAND && HAND.vote;
-    const opts = P.remaining.map(E.option);
-    const list = k => opts.filter(o => o.kind === k).map(o => `<button data-o="${o.id}" class="${mine === o.id ? 'sel' : ''}"><span class="ic">${o.icon}</span>${esc(o.name)}</button>`).join('');
-    $('pBody').innerHTML = `<h3>Where next?</h3><p class="lead">${mine ? 'Vote cast. You can change it until the vote closes.' : 'Pick one. Most votes wins.'}</p>
-      <div class="secLbl">Interview</div><div class="pick">${list('interview')}</div><div class="secLbl">Search</div><div class="pick">${list('search')}</div>`;
+    const mine = HAND && HAND.vote, opts = P.remaining.map(E.option);
+    const list = k => opts.filter(o => o.kind === k).map(o => pick('o', o.id, cardArt(o), cardName(o), mine === o.id, o.suspect ? '' : 'room')).join('');
+    $('pBody').innerHTML = `<h3 class="leaf">Where next?</h3><p class="lead">${mine ? 'Vote cast. You can change it until the vote closes.' : 'Pick one. Most votes wins.'}</p>
+      <div class="secLbl">Interview</div><div class="pgrid ${mine ? 'chosen' : ''}">${list('interview')}</div><div class="secLbl">Search</div><div class="pgrid ${mine ? 'chosen' : ''}">${list('search')}</div>`;
     $('pBody').querySelectorAll('[data-o]').forEach(b => { b.onclick = () => act({ type: 'vote', opt: b.dataset.o }); });
     A.innerHTML = `<p class="lead" id="pTimer"></p>`;
   } else if (P.phase === 'result') {
     const w = P.tally && E.option(P.tally.winner);
-    A.innerHTML = w ? `<p class="lead">The group chose: <b>${w.icon} ${esc(w.name)}</b></p>` : '';
+    if (w) $('pBody').innerHTML = `<div class="mid"><p class="lead">The group chose</p><h2 class="leaf">${esc(cardName(w))}</h2></div>`;
+    A.innerHTML = '';
   } else if (P.phase === 'accuse') {
     const mine = HAND && HAND.accused;
-    $('pBody').innerHTML = `<h3>Who killed Sir Edmund?</h3><p class="lead">${mine ? 'Accusation made. You can change it until the TV reveals.' : 'Choose carefully.'}</p>
-      <div class="pick">${S.suspects.map(s => `<button data-s="${s.id}" class="${mine === s.id ? 'sel' : ''}"><span class="ic">${s.icon}</span>${esc(s.name)}</button>`).join('')}</div>`;
+    $('pBody').innerHTML = `<h3 class="leaf">Who killed Sir Edmund?</h3><p class="lead">${mine ? 'Accusation made. You can change it until the TV reveals.' : 'Choose carefully.'}</p>
+      <div class="pgrid ${mine ? 'chosen' : ''}">${S.suspects.map(s => pick('s', s.id, face(s.id), s.name, mine === s.id)).join('')}</div>`;
     $('pBody').querySelectorAll('[data-s]').forEach(b => { b.onclick = () => act({ type: 'accuse', suspect: b.dataset.s }); });
     A.innerHTML = `<p class="lead" id="pTimer"></p>`;
   } else if (P.phase === 'verdict') {
     const v = P.verdict && P.verdict.players.find(p => p.id === my.id);
-    if (!P.revealed) { $('pBody').innerHTML = `<div class="center"><div class="big">🕯️</div><h2>The accusations are in…</h2><p class="lead">Watch the TV.</p></div>`; A.innerHTML = ''; return; }
-    $('pBody').innerHTML = `<div class="center"><div class="big">${v && v.right ? '🎉' : '💀'}</div><h2>${v && v.right ? 'You were right!' : 'You were wrong.'}</h2>
-      <p>You accused ${v && v.accused ? esc(suspect(v.accused).name) : 'nobody'}.</p><p class="lead">Watch the TV for the truth.</p></div>`;
     A.innerHTML = '';
+    if (!P.revealed) { $('pBody').innerHTML = `<div class="mid"><h2 class="leaf">The accusations are in…</h2><p class="lead">Watch the TV.</p></div>`; return; }
+    document.body.style.setProperty('--bg', `url(${still(P.verdict.killer)})`); document.body.style.setProperty('--bgx', '82%');
+    $('pBody').innerHTML = `<div class="mid"><h2 class="leaf">${v && v.right ? 'You were right' : 'You were wrong'}</h2>
+      <p>You accused ${v && v.accused ? esc(suspect(v.accused).name) : 'nobody'}.</p><p class="lead">Watch the TV for the truth.</p></div>`;
   } else A.innerHTML = '';
 }
 setInterval(() => {
@@ -3271,22 +3529,25 @@ if (NET.mode === 'host') {
   NET.id = 'tv'; NET.code = lsGet('mmRoom') || newCode(); lsSet('mmRoom', NET.code);
   try { G = JSON.parse(lsGet('mmState') || 'null'); } catch (e) { G = null; }
   if (!G || !G.players) G = E.createGame({});
-  $('muteBtn').classList.remove('hidden'); $('muteBtn').textContent = SND.on ? '🔊' : '🔇';
+  $('corner').classList.remove('hidden'); $('muteBtn').innerHTML = icon(SND.on ? 'on' : 'off');
+  $('fullBtn').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); };
+  document.body.classList.add(Stage.start($('stage')) ? 'staged' : 'noStage');
   $('muteBtn').onclick = () => setSound(!SND.on);
   document.addEventListener('click', () => { if (SND.on) startRainSound(); }, { once: true });
-  startRain(); renderTv(); netConnect();
+  startStorm(); renderTv(); netConnect();
   loadQR().then(q => { if (!q) return; const qr = q(0, 'M'); qr.addData(joinUrl()); qr.make(); $('lobbyQR').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 1, scalable: true }); });
   $('lengths').querySelectorAll('button').forEach(b => { b.onclick = tvAct(() => { G.length = b.dataset.len; }); });
-  $('startBtn').onclick = tvAct(() => { if (E.begin(G, Date.now())) { lastPhase = null; thunder(); } });
+  $('startBtn').onclick = tvAct(() => { if (E.begin(G, Date.now())) { lastPhase = null; thunder(.7); } });
 } else if (NET.mode === 'player') {
   NET.id = lsGet('mmPhoneId') || ('p' + newCode() + newCode()); lsSet('mmPhoneId', NET.id);
-  showScreen('phoneLobby'); renderPhone(); netConnect();
+  document.body.classList.add('phone'); showScreen('phoneLobby'); renderPhone(); netConnect();
   $('phoneName').value = lsGet('mmName') || '';
   $('phoneJoin').onclick = () => { const n = cleanName($('phoneName').value); lsSet('mmName', n); lsSet('mmJoined', NET.code); netSend({ t: 'hello', name: n }); };
   $('tabClues').onclick = () => { tab = 'clues'; renderPhone(); };
   $('tabCast').onclick = () => { tab = 'cast'; renderPhone(); };
 } else {
   showScreen('splash');
+  document.body.classList.add(innerWidth > 800 && Stage.start($('stage')) ? 'staged' : 'noStage'); setScene('exterior');
   $('btnTv').onclick = () => { location.href = location.pathname + '?tv'; };
   $('btnJoinToggle').onclick = () => $('joinCard').classList.toggle('hidden');
   $('joinGo').onclick = () => { const c = $('joinCodeInput').value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8); if (c) location.href = location.pathname + '?join=' + c; };

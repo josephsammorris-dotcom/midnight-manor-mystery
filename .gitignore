@@ -1,2 +1,5 @@
 .wrangler/
 node_modules/
+art/out/
+art/tex/
+__pycache__/
